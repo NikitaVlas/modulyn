@@ -58,8 +58,12 @@ MODULYN_REGISTRY=ghcr.io/<ваш GitHub-логин> pnpm release 0.11.0 --push
    docker run --rm --entrypoint age-keygen ghcr.io/<логин>/modulyn-backup:0.11.0 > nova-backup-key.txt
    ```
 
+   В Windows PowerShell 5.1 `>` сохраняет файл в UTF-16, и age не прочитает ключ. Там вместо `> nova-backup-key.txt` пишите `| Out-File -Encoding ascii nova-backup-key.txt`.
+
    Файл содержит **закрытый** ключ (`AGE-SECRET-KEY-…`) — сохраните его в менеджере паролей; на сервер он не попадает. Открытый ключ (`age1…`) — в строке `# public key:` этого файла.
 2. Хранилище вне сервера у клиента: любое, что поддерживает rclone (S3-совместимое в ЕС, Strato HiDrive по WebDAV/SFTP и т. п.). Настройка — переменными `RCLONE_CONFIG_OFFSITE_*` в `.env` по документации rclone для выбранного типа (https://rclone.org/docs/#config-file — раздел «Environment variables»). Пример для WebDAV: `RCLONE_CONFIG_OFFSITE_TYPE=webdav`, `…_URL=https://webdav.hidrive.strato.com/users/<логин>`, `…_VENDOR=other`, `…_USER=…`, `…_PASS=<пароль в виде rclone obscure>`.
+
+   Hetzner Storage Box (так у Nova) — те же переменные, `…_URL=https://<логин>.your-storagebox.de`. В настройках Storage Box включите WebDAV. «External Reachability» не нужна, если CRM стоит на сервере Hetzner; она понадобится только для скачивания копии на свой компьютер напрямую из хранилища.
 3. Наблюдение (E10), по желанию, но рекомендуется: бесплатная проверка в сервисе вроде healthchecks.io — адрес проверки в `BACKUP_PING_URL` (успех ночной копии — сигнал «жив», ошибка или диск > 85 % — сигнал тревоги), плюс внешняя проверка `https://crm.…/api/health/ready` раз в несколько минут с уведомлением вам.
 
 ## 5. Установка
@@ -76,7 +80,7 @@ docker run --rm -v "$PWD:/out" ghcr.io/<логин>/modulyn-migrate:0.11.0 node 
 
 Откройте `.env` (`nano .env`) и заполните строки TODO:
 
-- `SMTP_URL` — например `smtps://crm%40bjjmoenchengladbach.de:<пароль>@smtp.strato.de:465` (символ `@` в логине — как `%40`);
+- `SMTP_URL` — например `smtps://crm%40bjjmoenchengladbach.de:<пароль>@smtp.strato.de:465` (символ `@` в логине — как `%40`; для Strato проверен именно этот вариант — `smtps`, порт 465);
 - `MAIL_FROM` — например `Nova CRM <crm@bjjmoenchengladbach.de>`;
 - `BACKUP_AGE_RECIPIENT` — открытый ключ `age1…`; `RCLONE_CONFIG_OFFSITE_*` — хранилище; `BACKUP_PING_URL` — по желанию;
 - бренд (по желанию): `BRAND_NAME=Nova CRM`, `BRAND_COLOR=#RRGGBB`, логотип — файл в `~/modulyn/brand/logo.svg` и `BRAND_LOGO_URL=/brand/logo.svg`.
@@ -96,6 +100,8 @@ curl -s https://crm.bjjmoenchengladbach.de/api/health/ready
 ```
 
 Ответ: `{"status":"ready","database":"up"}`.
+
+Пока компания не создана (раздел 6, шаг 2), `https://crm.…` в браузере показывает «Seite nicht gefunden» — это нормально.
 
 ## 6. Первые шаги в системе
 
