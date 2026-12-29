@@ -3,16 +3,18 @@ import { addDays, companyNow, dayString, parseDay } from '../company-time.js';
 import { parseEnvironment } from '../config/environment.js';
 import { t } from '../i18n.js';
 import type {
-  LeadAssignee, LeadDetail, LeadListItem, LeadListResponse, LeadsSummaryResponse, LeadsTodayResponse,
+  LeadAssignee, LeadDetail, LeadHomeItem, LeadListItem, LeadListResponse, LeadsSummaryResponse, LeadsTodayResponse,
 } from '@modulyn/contracts';
 import { Contexts, CurrentTenantUser, RequireModule, Roles } from '../auth/decorators.js';
-import { LEAD_STATUSES, LeadConflictError, LeadsStore, type LeadFilters, type LeadRow, type LeadStatusKey } from '../database/leads-store.service.js';
+import { LEAD_STATUSES, LeadConflictError, LeadsStore, type LeadFilters, type LeadHomeRow, type LeadRow, type LeadStatusKey } from '../database/leads-store.service.js';
 import type { TenantPrincipal } from '../tenancy/request-context.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAGE_SIZES = [25, 50, 100];
 const NOTE_MAX = 2000;
 const TODAY_LIMIT = 100;
+const UNANSWERED_LIMIT = 10;
+const SNIPPET_MAX = 160;
 const PHONE = /^[0-9+()\-\s./]{3,50}$/;
 
 function isStatus(value: unknown): value is LeadStatusKey {
@@ -21,6 +23,12 @@ function isStatus(value: unknown): value is LeadStatusKey {
 
 function item(row: LeadRow): LeadListItem {
   return { ...row, createdAt: row.createdAt.toISOString(), nextContactOn: row.nextContactOn ? dayString(row.nextContactOn) : null };
+}
+
+/** Для главной достаточно начала текста; полный — в карточке. */
+function homeItem({ snippet, ...row }: LeadHomeRow): LeadHomeItem {
+  const chars = [...(snippet ?? '').replace(/\s+/g, ' ').trim()];
+  return { ...item(row), snippet: chars.length === 0 ? null : chars.length > SNIPPET_MAX ? chars.slice(0, SNIPPET_MAX).join('').trimEnd() + '…' : chars.join('') };
 }
 
 /** Один параметр адреса. Повторённый параметр (?status=A&status=B) — 400: несколько статусов передаются через запятую. */
@@ -69,7 +77,8 @@ function optionalText(body: Record<string, unknown>, key: string, max: number): 
 
 /**
  * Модуль «Заявки» (Phase 6–7). @RequireModule на классе: при отключённом модуле закрыт любой маршрут.
- * Права (A2): обе роли видят все заявки компании, создают и меняют статусы; назначает только администратор.
+ * Права (A2): обе роли видят все заявки компании, создают и меняют статусы; назначает только администратор,
+ * но свободную заявку каждый может взять себе (Phase 13, U7).
  * Заявка другой компании и несуществующая — одинаковый 404 (RLS: чужой строки для запроса просто нет).
  */
 @Contexts('tenant')
@@ -121,8 +130,9 @@ export class LeadsController {
     const scope = one(query.scope) ?? (me.role === 'TENANT_ADMIN' ? 'all' : 'mine');
     if (scope !== 'mine' && scope !== 'all') throw new BadRequestException(t('err.badRequest'));
     const today = this.today();
-    const { items, total } = await this.leads.due(parseDay(today)!, scope === 'mine' ? me.userId : null, TODAY_LIMIT);
-    return { today, scope, items: items.map(item), total };
+    const due = await this.leads.due(parseDay(today)!, scope === 'mine' ? me.userId : null, TODAY_LIMIT);
+    const unanswered = await this.leads.unanswered(UNANSWERED_LIMIT);
+    return { today, scope, items: due.items.map(homeItem), total: due.total, unanswered: { items: unanswered.items.map(homeItem), total: unanswered.total } };
   }
 
   @Get('assignees')
@@ -134,7 +144,7 @@ export class LeadsController {
   async list(@Query() query: Record<string, unknown>, @CurrentTenantUser() me: TenantPrincipal): Promise<LeadListResponse> {
     const filters = parseFilters(query, me.userId);
     const { items, total } = await this.leads.list(filters);
-    return { items: items.map(item), total, page: filters.page, pageSize: filters.pageSize };
+    return { items: items.map(item), total, page: filters.page, pageSize: filters.pageSize, today: this.today() };
   }
 
   @Get(':id')
@@ -214,6 +224,15 @@ export class LeadsController {
   async setNextContact(@Param('id') id: string, @Body() raw: unknown, @CurrentTenantUser() me: TenantPrincipal): Promise<void> {
     if (!UUID.test(id)) throw new NotFoundException();
     this.done(await this.leads.record(id, { nextContactOn: this.nextContact(object(raw).date) }, me.userId));
+  }
+
+  /** «Взять себе» (Phase 13, U7): только заявку без ответственного; отобрать чужую или снять себя так нельзя. */
+  @Post(':id/take') @HttpCode(204)
+  async take(@Param('id') id: string, @CurrentTenantUser() me: TenantPrincipal): Promise<void> {
+    if (!UUID.test(id)) throw new NotFoundException();
+    const result = await this.leads.take(id, me.userId);
+    if (result === 'not-found') throw new NotFoundException();
+    if (result !== 'ok') throw new ConflictException({ statusCode: 409, message: t('err.leadTaken', { name: result.takenBy }), code: 'LEAD_TAKEN' });
   }
 
   /** Назначение ответственного (L5) — только администратор компании. null — снять назначение. */

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { InvitationSentResponse, MemberEntry, MembersResponse, TenantRole } from '@modulyn/contracts';
-import { Button, Field, Notice } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import { Button, Field, Notice, PageTitle, SectionTitle, inputClass, labelClass } from '../../components/ui';
 import { useI18n } from '../../i18n/client';
 import { ApiError, api, post } from '../auth/api';
 
@@ -15,6 +16,7 @@ export function MembersAdmin() {
   const [data, setData] = useState<MembersResponse | null>(null);
   const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const errorText = useCallback((e: unknown) => (e instanceof ApiError ? e.message : t('common.actionFailed')), [t]);
 
   const reload = useCallback(() => {
@@ -40,77 +42,69 @@ export function MembersAdmin() {
 
   const roleLabel = (role: TenantRole) => t(`role.${role}` as const);
 
+  const roleSelect = (m: MemberEntry) => m.isSelf ? <span>{roleLabel(m.role)}</span> : (
+    <select aria-label={t('members.roleOf', { name: m.name })} disabled={busy} value={m.role} className={inputClass}
+      onChange={e => void patch(m, { role: e.target.value }, t('members.roleChanged'))}>
+      <option value="MANAGER">{roleLabel('MANAGER')}</option>
+      <option value="TENANT_ADMIN">{roleLabel('TENANT_ADMIN')}</option>
+    </select>
+  );
+
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight">{t('members.title')}</h1>
-      {message && <div className="mb-4"><Notice tone={message.tone}>{message.text}</Notice></div>}
-      <InviteForm onSent={(sent, email) => {
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <PageTitle>{t('members.title')}</PageTitle>
+        <Button aria-expanded={inviting} onClick={() => setInviting(!inviting)}><Icon name={inviting ? 'close' : 'plus'} />{t(inviting ? 'common.cancel' : 'members.invite')}</Button>
+      </div>
+      {message && <Notice tone={message.tone}>{message.text}</Notice>}
+      {inviting && <InviteForm onSent={(sent, email) => {
+        setInviting(false);
         setMessage(sent ? { tone: 'info', text: t('members.invited', { email }) } : { tone: 'error', text: t('members.inviteMailFailed') });
         reload();
-      }} />
+      }} />}
 
-      {!data ? <p className="text-sm text-slate-500">{t('common.loading')}</p> : (
-        <>
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">{t('common.name')}</th><th className="px-4 py-3">{t('common.email')}</th>
-                  <th className="px-4 py-3">{t('members.col.role')}</th><th className="px-4 py-3">{t('members.col.access')}</th><th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.members.map(m => (
-                  <tr key={m.userId} className={m.isActive ? '' : 'text-slate-400'}>
-                    <td className="px-4 py-3 font-medium">{m.name}{m.isSelf && <span className="ml-2 text-xs text-slate-500">{t('members.you')}</span>}</td>
-                    <td className="px-4 py-3">{m.email}</td>
-                    <td className="px-4 py-3">
-                      {m.isSelf ? roleLabel(m.role) : (
-                        <select aria-label={t('members.roleOf', { name: m.name })} disabled={busy} value={m.role} className="rounded-md border border-slate-300 bg-white px-2 py-1"
-                          onChange={e => void patch(m, { role: e.target.value }, t('members.roleChanged'))}>
-                          <option value="MANAGER">{roleLabel('MANAGER')}</option>
-                          <option value="TENANT_ADMIN">{roleLabel('TENANT_ADMIN')}</option>
-                        </select>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">{t(m.isActive ? 'members.active' : 'members.inactive')}</td>
-                    <td className="px-4 py-3 text-right">
-                      {!m.isSelf && <button disabled={busy} onClick={() => toggle(m)} className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50">{t(m.isActive ? 'common.disable' : 'common.enable')}</button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {data.invitations.length > 0 && (
-            <div className="mt-8">
-              <h2 className="mb-3 text-lg font-semibold">{t('members.pending')}</h2>
-              <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
-                {data.invitations.map(i => (
-                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-                    <div>
-                      <p className="font-medium">{i.name} · {i.email}</p>
-                      <p className="text-xs text-slate-500">{roleLabel(i.role)} · {i.expired ? t('members.linkExpired') : t('members.until', { date: date(i.expiresAt) })}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button disabled={busy} className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50"
-                        onClick={() => void run(async () => {
-                          const r = await post<InvitationSentResponse>(`/api/members/invitations/${i.id}/resend`);
-                          if (!r.invitationSent) throw new ApiError(502, t('members.resendFailed'));
-                        }, t('members.resent', { email: i.email }))}>{t('members.resend')}</button>
-                      <button disabled={busy} className="rounded-md px-3 py-1 text-red-700 hover:bg-red-50"
-                        onClick={() => void run(() => post(`/api/members/invitations/${i.id}/revoke`), t('members.revoked'))}>{t('members.revoke')}</button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+      {!data ? <p className="text-muted">{t('common.loading')}</p> : (
+        <ul className="border-t-2 border-ink">
+          {data.members.map(m => (
+            <li key={m.userId} className={ROW}>
+              <Person name={m.isSelf ? `${m.name} ${t('members.you')}` : m.name} email={m.email} />
+              {roleSelect(m)}
+              <span className={m.isActive ? '' : 'text-danger'}>{t(m.isActive ? 'members.active' : 'members.inactive')}</span>
+              <div className="md:justify-self-end">{!m.isSelf && <Button variant="secondary" disabled={busy} aria-label={`${t(m.isActive ? 'common.disable' : 'common.enable')}: ${m.name}`} onClick={() => toggle(m)}>{t(m.isActive ? 'common.disable' : 'common.enable')}</Button>}</div>
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+
+      {data && data.invitations.length > 0 && (
+        <section>
+          <div className="mb-2"><SectionTitle>{t('members.pending')}</SectionTitle></div>
+          <ul className="border-t-2 border-ink">
+            {data.invitations.map(i => (
+              <li key={i.id} className={ROW}>
+                <Person name={i.name} email={i.email} />
+                <span>{roleLabel(i.role)}</span>
+                <span><span className={`inline-block rounded-md px-2.5 py-0.5 text-sm font-medium ${i.expired ? 'bg-danger-soft text-danger' : 'bg-[#fdf0d8] text-[#7a4300]'}`}>{i.expired ? t('members.linkExpired') : t('members.invitedUntil', { date: date(i.expiresAt) })}</span></span>
+                <div className="flex flex-wrap gap-2 md:justify-self-end">
+                  <Button variant="secondary" disabled={busy} onClick={() => void run(async () => {
+                    const r = await post<InvitationSentResponse>(`/api/members/invitations/${i.id}/resend`);
+                    if (!r.invitationSent) throw new ApiError(502, t('members.resendFailed'));
+                  }, t('members.resent', { email: i.email }))}>{t('members.resend')}</Button>
+                  <Button variant="quiet" className="text-danger" disabled={busy} onClick={() => void run(() => post(`/api/members/invitations/${i.id}/revoke`), t('members.revoked'))}>{t('members.revoke')}</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
+}
+
+const ROW = 'grid items-center gap-x-5 gap-y-2 border-b border-line px-2 py-3 text-[15px] md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,5fr)]';
+
+function Person({ name, email }: { name: string; email: string }) {
+  return <div className="min-w-0"><p className="break-words text-base font-semibold">{name}</p><p className="text-sm text-muted [overflow-wrap:anywhere]">{email}</p></div>;
 }
 
 function InviteForm({ onSent }: { onSent: (sent: boolean, email: string) => void }) {
@@ -132,18 +126,18 @@ function InviteForm({ onSent }: { onSent: (sent: boolean, email: string) => void
   }
 
   return (
-    <form onSubmit={submit} className="mb-8 grid gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
-      {error && <div className="sm:col-span-4"><Notice>{error}</Notice></div>}
+    <form onSubmit={submit} className="grid gap-4 rounded-xl bg-panel p-5 md:grid-cols-[1fr_1fr_auto_auto] md:items-end">
+      {error && <div className="md:col-span-4"><Notice>{error}</Notice></div>}
       <Field label={t('common.email')} type="email" required maxLength={320} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
       <Field label={t('common.name')} required maxLength={200} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium text-slate-700">{t('members.col.role')}</span>
-        <select value={form.role} onChange={e => setForm({ ...form, role: e.target.value as TenantRole })} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2">
+      <label className={labelClass}>
+        <span className="mb-1.5 block">{t('members.col.role')}</span>
+        <select value={form.role} onChange={e => setForm({ ...form, role: e.target.value as TenantRole })} className={`${inputClass} font-normal`}>
           <option value="MANAGER">{t('role.MANAGER')}</option>
           <option value="TENANT_ADMIN">{t('role.TENANT_ADMIN')}</option>
         </select>
       </label>
-      <div className="w-full sm:w-40"><Button type="submit" disabled={busy}>{busy ? t('common.sending') : t('members.invite')}</Button></div>
+      <Button type="submit" disabled={busy}>{busy ? t('common.sending') : t('members.inviteSend')}</Button>
     </form>
   );
 }

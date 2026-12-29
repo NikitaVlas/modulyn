@@ -1,36 +1,35 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { LeadStatus, LeadsSummaryResponse } from '@modulyn/contracts';
-import { Notice } from '../../components/ui';
 import { useI18n } from '../../i18n/client';
-import { ApiError, api } from '../auth/api';
 
 export const LEAD_STATUSES: LeadStatus[] = ['NEW', 'IN_PROGRESS', 'CONTACTED', 'CONVERTED', 'CLOSED'];
 
-/** Сводка заявок по статусам (модуль «Заявки», M8). Отключённый модуль — понятное сообщение (M4, M7). */
-export function LeadsSummary() {
+export const STATUS_STYLE: Record<LeadStatus, string> = {
+  NEW: 'bg-[#e3ecfd] text-[#1b46a8]', IN_PROGRESS: 'bg-[#fdf0d8] text-[#7a4300]', CONTACTED: 'bg-[#ece7fb] text-[#5333b5]',
+  CONVERTED: 'bg-ok-soft text-ok', CLOSED: 'bg-line-soft text-[#43514e]',
+};
+
+/** Статус одной заявки (в сводке и фильтрах — множественное число, здесь — единственное). */
+export function StatusBadge({ status }: { status: LeadStatus }) {
   const { t } = useI18n();
-  const [data, setData] = useState<LeadsSummaryResponse | null>(null);
-  const [error, setError] = useState<'disabled' | 'failed' | null>(null);
+  return <span className={`inline-block shrink-0 whitespace-nowrap rounded-md px-2.5 py-0.5 text-sm font-medium ${STATUS_STYLE[status]}`}>{t(`leadStatus.${status}` as const)}</span>;
+}
 
-  useEffect(() => {
-    api<LeadsSummaryResponse>('/api/leads/summary').then(setData, e => setError(e instanceof ApiError && e.status === 403 ? 'disabled' : 'failed'));
-  }, []);
-
-  if (error) return <Notice>{t(error === 'disabled' ? 'leads.disabled' : 'leads.loadFailed')}</Notice>;
-  if (!data) return <p className="text-sm text-slate-500">{t('common.loading')}</p>;
+/** Числа по статусам на главной (M8, U8): каждое открывает список с этим статусом. */
+export function LeadsSummary({ summary }: { summary: LeadsSummaryResponse }) {
+  const { t } = useI18n();
   return (
-    <div>
-      <p className="mb-3 text-sm text-slate-600">{t('leads.total')} <b>{data.total}</b></p>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {LEAD_STATUSES.map(s => (
-          <li key={s} className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500">{t(`leadStatuses.${s}` as const)}</p>
-            <p className="mt-1 text-2xl font-semibold">{data.byStatus[s]}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      {LEAD_STATUSES.map(s => (
+        <li key={s}>
+          <Link href={`/leads?status=${s}`} className={`block min-h-[76px] rounded-lg px-3.5 py-2.5 hover:brightness-95 ${STATUS_STYLE[s]}`}>
+            <span className="block text-[26px] font-semibold leading-tight">{summary.byStatus[s]}</span>
+            <span className="text-sm font-medium">{t(`leadStatuses.${s}` as const)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -2,9 +2,11 @@
 
 import { type Hosting } from '@modulyn/contracts';
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { PlatformMeResponse } from '@modulyn/contracts';
-import { Brand, Centered, Loading, Notice } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import { Brand, Centered, Loading, Notice, buttonClass } from '../../components/ui';
 import { LanguageSwitcher, useAccountLocale, useI18n } from '../../i18n/client';
 import { MfaSetup } from '../platform/MfaSetup';
 import { TenantsAdmin } from '../platform/TenantsAdmin';
@@ -40,14 +42,14 @@ export function PlatformHome({ hosting }: { hosting: Hosting }) {
   if (me.mfaSetupRequired) return <MfaSetup onDone={load} />;
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div><Brand /><p className="text-lg font-semibold">{t('login.titlePlatform')}</p></div>
-          <nav className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-slate-600">{me.admin.name}</span>
+      <header className="bg-panel">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+          <div><Brand /><p className="text-sm text-panel-muted">{t('login.titlePlatform')}</p></div>
+          <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-2 text-[15px]">
+            <span className="text-panel-muted">{me.admin.name}</span>
             <LanguageSwitcher signedIn />
-            <a href="/password" className="rounded-md px-3 py-1.5 hover:bg-slate-100">{t('nav.password')}</a>
-            <button onClick={logout} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">{t('common.signOut')}</button>
+            <Link href="/password" className={buttonClass('quiet')}>{t('nav.password')}</Link>
+            <button type="button" aria-label={t('common.signOut')} title={t('common.signOut')} onClick={() => void logout()} className="grid size-11 place-items-center rounded-lg text-panel-muted hover:bg-panel-active hover:text-ink"><Icon name="signOut" /></button>
           </nav>
         </div>
       </header>

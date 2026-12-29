@@ -4,7 +4,7 @@
 Как проверять: прочитайте столбец **Deutsch** (и при желании **English**); исправления присылайте с ключом из первого столбца.
 Подстановки в фигурных скобках (`{name}`) — имена, числа, адреса; их не переводят.
 
-Всего фраз: 441.
+Всего фраз: 471.
 
 ## Общее, навигация, ошибки связи
 
@@ -45,11 +45,21 @@
 | `role.MANAGER` | Mitarbeiter | Manager | Менеджер |
 | `nav.home` | Startseite | Home | Главная |
 | `nav.leads` | Anfragen | Leads | Заявки |
-| `nav.intake` | Anfragen-Eingang | Lead intake | Приём заявок |
+| `nav.intake` | Website-Anfragen | Website leads | Приём с сайта |
 | `nav.users` | Benutzer | Users | Пользователи |
 | `nav.notifications` | Benachrichtigungen | Notifications | Уведомления |
-| `nav.switchCompany` | Unternehmen wechseln | Switch company | Сменить компанию |
 | `nav.password` | Passwort | Password | Пароль |
+| `nav.settings` | Einstellungen | Settings | Настройки |
+| `nav.main` | Hauptmenü | Main menu | Основное меню |
+| `nav.quick` | Schnellzugriff | Quick menu | Быстрое меню |
+| `nav.adminGroup` | Verwaltung | Administration | Администратору |
+| `nav.add` | Neu | Add | Добавить |
+| `nav.menu` | Menü | Menu | Меню |
+| `nav.closeMenu` | Menü schließen | Close menu | Закрыть меню |
+| `nav.collapse` | Menü einklappen | Collapse menu | Свернуть меню |
+| `nav.expand` | Menü ausklappen | Expand menu | Развернуть меню |
+| `nav.skip` | Zum Inhalt springen | Skip to content | Перейти к содержанию |
+| `nav.newLeads` | Neue Anfragen: {count} | New leads: {count} | Новых заявок: {count} |
 | `client.generic` | Die Anfrage an den Server ist fehlgeschlagen. Bitte versuchen Sie es erneut. | The request failed. Please try again. | Не удалось выполнить запрос. Попробуйте ещё раз. |
 | `client.sessionEnded` | Ihre Sitzung ist beendet. Laden Sie die Seite neu, um sich erneut anzumelden. | Your session has ended. Reload the page to sign in again. | Сеанс завершён. Обновите страницу, чтобы войти снова. |
 | `client.forbidden` | Sie haben keine Berechtigung für diese Aktion. | You do not have permission for this action. | Недостаточно прав для этого действия. |
@@ -94,6 +104,9 @@
 | `password.mismatch` | Die Passwörter stimmen nicht überein | The passwords do not match | Пароли не совпадают |
 | `password.changed` | Passwort geändert. Andere Geräte wurden abgemeldet. | Password changed. Other devices have been signed out. | Пароль изменён. Другие устройства вышли из системы. |
 | `password.failed` | Das Passwort konnte nicht geändert werden | The password could not be changed | Не удалось изменить пароль |
+| `password.note` | Nach der Änderung werden Ihre anderen Geräte abgemeldet. Hier bleiben Sie angemeldet. | Your other devices will be signed out after the change. You stay signed in here. | После смены пароля другие ваши устройства выйдут из системы. Здесь вы останетесь. |
+| `settings.profile` | Profil | Profile | Профиль |
+| `settings.loginEmail` | E-Mail für die Anmeldung | Sign-in email | Email для входа |
 | `reset.title` | Passwort zurücksetzen | Reset your password | Восстановление пароля |
 | `reset.sent` | Falls ein solches Konto existiert, haben wir eine E-Mail mit einem Link an {email} gesendet. Der Link ist 1 Stunde gültig. | If such an account exists, we have sent an email with a link to {email}. The link is valid for 1 hour. | Если такой аккаунт есть, мы отправили на {email} письмо со ссылкой. Она действует 1 час. |
 | `reset.send` | Link senden | Send link | Отправить ссылку |
@@ -134,8 +147,6 @@
 |---|---|---|---|
 | `tenant.handoffFailed` | Die Sitzung des Unternehmens konnte nicht geöffnet werden. Der Anmeldelink ist einmalig und eine Minute gültig. | The company session could not be opened. The sign-in link can be used once and is valid for one minute. | Не удалось открыть сессию компании. Ссылка для входа одноразовая и действует одну минуту. |
 | `tenant.tryAgain` | Erneut versuchen | Try again | Попробовать снова |
-| `tenant.welcome` | Willkommen, {name} | Welcome, {name} | Добро пожаловать, {name} |
-| `tenant.signedInto` | Sie sind bei {company} angemeldet. | You are signed in to {company}. | Вы вошли в {company}. |
 | `tenant.noModules` | Für Ihr Unternehmen sind noch keine Bereiche aktiviert. Wenden Sie sich an den Plattform-Administrator. | No sections are enabled for your company yet. Contact the platform administrator. | Для вашей компании пока не включены разделы. Обратитесь к администратору платформы. |
 | `leadStatus.NEW` | Neu | New | Новая |
 | `leadStatus.IN_PROGRESS` | In Bearbeitung | In progress | В работе |
@@ -153,7 +164,6 @@
 | `leads.new` | Neue Anfrage | New lead | Новая заявка |
 | `leads.disabled` | Der Bereich „Anfragen“ ist für Ihr Unternehmen deaktiviert. | The Leads section is disabled for your company. | Раздел «Заявки» отключён для вашей компании. |
 | `leads.loadFailed` | Die Anfragen konnten nicht geladen werden. | The leads could not be loaded. | Не удалось загрузить заявки. |
-| `leads.total` | Anfragen gesamt: | Total leads: | Всего заявок: |
 | `leads.statusFilter` | Nach Status filtern | Filter by status | Фильтр по статусу |
 | `leads.search` | Suche | Search | Поиск |
 | `leads.searchPlaceholder` | Name, E-Mail oder Telefon | Name, email or phone | Имя, email или телефон |
@@ -165,70 +175,88 @@
 | `leads.sort` | Sortierung | Sort order | Сортировка |
 | `leads.newestFirst` | Neueste zuerst | Newest first | Сначала новые |
 | `leads.oldestFirst` | Älteste zuerst | Oldest first | Сначала старые |
-| `leads.noneFiltered` | Für diese Filter gibt es keine Anfragen. | No leads match these filters. | По этим условиям заявок нет. |
+| `leads.noneFiltered` | Für diese Auswahl gibt es keine Anfragen. Wählen Sie einen anderen Status oder leeren Sie die Suche. | No leads match. Choose another status or clear the search. | По этим условиям заявок нет. Выберите другой статус или очистите поиск. |
 | `leads.empty` | Noch keine Anfragen. Sie erscheinen hier, sobald sie über die Website eingehen oder manuell angelegt werden. | No leads yet. They will appear here when they arrive from the website or are added manually. | Заявок пока нет. Они появятся здесь, когда придут с сайта или будут добавлены вручную. |
-| `leads.col.contact` | Kontakt | Contact | Контакт |
 | `leads.col.source` | Quelle | Source | Источник |
 | `leads.col.status` | Status | Status | Статус |
-| `leads.col.date` | Datum | Date | Дата |
+| `leads.col.date` | Eingegangen | Received | Получена |
 | `leads.totalShort` | Gesamt: {count} | Total: {count} | Всего: {count} |
 | `leads.page` | Seite {page} von {pages} | Page {page} of {pages} | стр. {page} из {pages} |
 | `leads.loadOneFailed` | Die Anfrage konnte nicht geladen werden | The lead could not be loaded | Не удалось загрузить заявку |
 | `leads.notFound` | Anfrage nicht gefunden. | Lead not found. | Заявка не найдена. |
-| `leads.backToAll` | ← Alle Anfragen | ← All leads | ← Ко всем заявкам |
+| `leads.backToAll` | Alle Anfragen | All leads | Все заявки |
 | `leads.message` | Nachricht | Message | Сообщение |
 | `leads.messageOptional` | Nachricht (optional) | Message (optional) | Сообщение (необязательно) |
 | `leads.history` | Verlauf | History | История |
-| `leads.historyHint` | Alle Notizen, Kontakte und Statusänderungen, die neuesten zuerst. | All notes, contacts and status changes, newest first. | Все заметки, контакты и смены статуса, новые сверху. |
-| `leads.created` | Anfrage angelegt | Lead created | Заявка создана |
-| `leads.byWebsite` | über die Website | via the website | с сайта |
 | `leads.bySystem` | System | system | система |
 | `leads.status` | Status | Status | Статус |
-| `leads.changeStatus` | Status ändern | Change status | Сменить статус |
 | `leads.statusChanged` | Status: {status} | Status: {status} | Статус: {status} |
 | `leads.notAssigned` | Nicht zugewiesen | Not assigned | Не назначен |
 | `leads.assignedDone` | Zuständige Person zugewiesen | Assignee set | Ответственный назначен |
 | `leads.unassignedDone` | Zuweisung aufgehoben | Assignment removed | Назначение снято |
 | `leads.deleteTitle` | Anfrage löschen | Delete lead | Удалить заявку |
-| `leads.deleteText` | Zum Beispiel, wenn die Person die Löschung ihrer Daten verlangt. Die Anfrage, ihre Notizen und ihr Verlauf werden unwiderruflich gelöscht. | For example, when the person asks for their data to be deleted. The lead, its notes and its history are deleted permanently. | Например, по запросу человека об удалении его данных. Заявка, её заметки и история удаляются безвозвратно. |
-| `leads.deleteConfirm` | Anfrage „{name}“ unwiderruflich löschen? Wiederherstellen lässt sie sich nur aus einer Datensicherung. | Permanently delete the lead “{name}”? It can only be restored from a database backup. | Удалить заявку «{name}» безвозвратно? Восстановить её можно будет только из резервной копии базы. |
+| `leads.deleteText` | Die Anfrage, ihre Notizen und ihr Verlauf werden unwiderruflich gelöscht. | The lead, its notes and its history will be deleted permanently. | Заявка, её заметки и история удалятся безвозвратно. |
 | `leads.deleteFailed` | Die Anfrage konnte nicht gelöscht werden | The lead could not be deleted | Не удалось удалить заявку |
 | `leads.deleted` | Anfrage gelöscht. | Lead deleted. | Заявка удалена. |
 | `leads.contactRequired` | Geben Sie eine E-Mail-Adresse oder Telefonnummer an | Enter an email address or phone number | Укажите email или телефон |
 | `leads.saveFailed` | Die Anfrage konnte nicht gespeichert werden | The lead could not be saved | Не удалось сохранить заявку |
 | `leads.create` | Anfrage anlegen | Create lead | Создать заявку |
-| `notes.title` | Kontakt und Notizen | Contact and notes | Контакт и заметки |
-| `notes.new` | Neue Notiz | New note | Новая заметка |
+| `leads.newIntro` | Für Anrufe oder Besuche. Nötig sind ein Name und eine Telefonnummer oder E-Mail-Adresse. | For a call or a visit. A name and a phone number or email address are required. | Для звонка или визита. Нужны имя и телефон или email. |
+| `leads.take` | Übernehmen | Take it | Взять себе |
+| `leads.taken` | {name}: jetzt Ihre Anfrage | {name}: this lead is now yours | {name}: теперь это ваша заявка |
+| `leads.allStatuses` | Alle | All | Все |
+| `leads.write` | E-Mail schreiben | Write an email | Написать |
+| `leads.keep` | Behalten | Keep | Оставить |
+| `leads.details` | Angaben zur Anfrage | Lead details | Данные заявки |
+| `leads.createdWebsite` | Anfrage über die Website eingegangen | Lead received from the website | Заявка пришла с сайта |
+| `leads.createdManual` | Anfrage manuell angelegt | Lead added manually | Заявка добавлена вручную |
+| `leads.historyShow` | Was anzeigen | What to show | Что показать |
+| `leads.historyAll` | Alles | Everything | Всё |
+| `leads.historyContacts` | Kontakte und Notizen | Contacts and notes | Контакты и заметки |
+| `leads.historyNone` | Noch keine Kontakte oder Notizen. | No contacts or notes yet. | Контактов и заметок пока нет. |
+| `notes.new` | Notiz | Note | Заметка |
 | `notes.placeholder` | Zum Beispiel: angerufen, meldet sich am Donnerstag | For example: called, will get back on Thursday | Например: звонил, перезвонить в четверг |
 | `notes.hint` | Bitte keine Gesundheitsdaten eintragen. Die Person kann Auskunft über ihre Daten verlangen, auch über Notizen. | Please do not enter health information. The person can ask to see their data, including notes. | Не записывайте данные о здоровье. Человек может запросить свои данные, в том числе заметки. |
-| `notes.saved` | Im Verlauf unten gespeichert | Saved in the history below | Сохранено в истории ниже |
+| `notes.saved` | Im Verlauf gespeichert | Saved in the history | Сохранено в истории |
 | `notes.delete` | Löschen | Delete | Удалить |
 | `notes.deleteConfirm` | Diese Notiz unwiderruflich löschen? | Permanently delete this note? | Удалить эту заметку безвозвратно? |
-| `notes.deleted` | Notiz gelöscht | Note deleted | Заметка удалена |
 | `contact.next` | Nächster Kontakt | Next contact | Следующий контакт |
 | `contact.none` | Kein Datum festgelegt | No date set | Дата не назначена |
 | `contact.tomorrow` | Morgen | Tomorrow | Завтра |
 | `contact.in3days` | In 3 Tagen | In 3 days | Через 3 дня |
 | `contact.inWeek` | In einer Woche | In a week | Через неделю |
-| `contact.done` | Kontakt erfolgt | Contact made | Контакт состоялся |
-| `contact.doneHint` | „Kontakt erfolgt“ hält das Gespräch im Verlauf fest und schließt das geplante Datum ab. „Speichern“ sichert nur die Notiz und das neue Datum. | “Contact made” records the conversation in the history and closes the planned date. “Save” only stores the note and the new date. | «Контакт состоялся» записывает разговор в историю и закрывает назначенную дату. «Сохранить» записывает только заметку и новую дату. |
-| `contact.newDate` | Neues Datum (optional) | New date (optional) | Новая дата (по желанию) |
+| `contact.done` | Kontakt erfolgt | Contact made | Связались с клиентом |
 | `contact.clear` | Datum entfernen | Remove date | Снять дату |
-| `contact.cleared` | Datum entfernt, siehe Verlauf unten | Date removed, see the history below | Дата снята, запись в истории ниже |
-| `event.done` | Kontakt erfolgt | Contact made | Контакт состоялся |
-| `event.donePlanned` | Kontakt erfolgt (geplant für {date}) | Contact made (planned for {date}) | Контакт состоялся (было назначено на {date}) |
-| `event.scheduled` | Nächster Kontakt am {date} | Next contact on {date} | Следующий контакт назначен на {date} |
+| `contact.cleared` | Datum entfernt, der Eintrag bleibt im Verlauf | Date removed, the entry stays in the history | Дата снята, запись осталась в истории |
+| `contact.today` | Heute | Today | Сегодня |
+| `contact.overdueOn` | Überfällig, {date} | Overdue, {date} | Просрочено, {date} |
+| `contact.notNeeded` | Nicht nötig | Not needed | Не нужен |
+| `contact.agreed` | Was wurde vereinbart? | What was agreed? | О чём договорились |
+| `contact.again` | Wann wieder kontaktieren? | When to get in touch again? | Когда связаться снова |
+| `contact.moveTo` | Verschieben auf | Move to | Перенести на |
+| `contact.otherDate` | Anderes Datum | Another date | Другая дата |
+| `contact.willDone` | Erscheint im Verlauf als „Kontakt erfolgt“. | Will appear in the history as “Contact made”. | Появится в истории как «Связались с клиентом». |
+| `contact.willDoneNext` | Erscheint im Verlauf als „Kontakt erfolgt“, nächster Kontakt: {date}. | Will appear in the history as “Contact made”, next contact: {date}. | Появится в истории как «Связались с клиентом», следующий контакт: {date}. |
+| `contact.willDoneCloses` | Erscheint im Verlauf als „Kontakt erfolgt“. Das geplante Datum {date} ist damit erledigt. | Will appear in the history as “Contact made”. The planned date {date} is then done. | Появится в истории как «Связались с клиентом». Назначенная дата {date} закроется. |
+| `contact.willMove` | Neues Datum: {date}. Die Änderung bleibt im Verlauf. | New date: {date}. The change stays in the history. | Новая дата: {date}. Изменение останется в истории. |
+| `event.done` | Kontakt erfolgt | Contact made | Связались с клиентом |
+| `event.donePlanned` | Kontakt erfolgt (geplant für {date}) | Contact made (planned for {date}) | Связались с клиентом (планировали на {date}) |
+| `event.scheduled` | Nächster Kontakt am {date} | Next contact on {date} | Следующий контакт: {date} |
 | `event.moved` | Nächster Kontakt verschoben: {from} → {date} | Next contact moved: {from} → {date} | Следующий контакт перенесён: {from} → {date} |
 | `event.canceled` | Datum {date} entfernt | Date {date} removed | Дата {date} снята |
 | `event.note` | Notiz | Note | Заметка |
 | `contact.closed` | Die Anfrage ist abgeschlossen, daher ist kein nächster Kontakt vorgesehen. | The lead is closed, so no next contact is planned. | Работа с заявкой завершена, следующий контакт не нужен. |
-| `contact.overdue` | Überfällig | Overdue | Просрочено |
-| `today.title` | Heute fällig | Due today | На сегодня |
-| `today.empty` | Für heute sind keine Kontakte geplant. | No contacts are planned for today. | На сегодня контактов не запланировано. |
-| `today.mine` | Meine und nicht zugewiesene | Mine and unassigned | Мои и без ответственного |
+| `today.title` | Heute kontaktieren | To contact today | Связаться сегодня |
+| `today.empty` | Für heute ist alles erledigt. Das Datum für den nächsten Kontakt legen Sie in der Anfrage fest. | All done for today. Set the next contact date in the lead. | На сегодня всё. Дату следующего контакта можно поставить в карточке заявки. |
+| `today.mine` | Meine | Mine | Мои |
 | `today.all` | Alle | All | Все |
 | `today.scope` | Welche Anfragen anzeigen | Which leads to show | Какие заявки показывать |
 | `today.shown` | {shown} von {total} angezeigt | Showing {shown} of {total} | Показано {shown} из {total} |
+| `home.line` | Heute kontaktieren: {due}. Unbeantwortet: {open}. | To contact today: {due}. Unanswered: {open}. | Связаться сегодня: {due}. Без ответа: {open}. |
+| `home.unanswered` | Noch nicht beantwortet | Nobody has replied yet | Ещё никто не ответил |
+| `home.unansweredEmpty` | Keine neuen Anfragen ohne Antwort. | No new leads without a reply. | Новых заявок без ответа нет. |
+| `home.byStatus` | Alle Anfragen nach Status | All leads by status | Все заявки по статусам |
+| `home.showAll` | Alle neuen Anfragen ohne Zuständige | All new unassigned leads | Все новые без ответственного |
 | `notify.title` | Benachrichtigungen | Notifications | Уведомления |
 | `notify.intro` | Welche E-Mails möchten Sie erhalten? Die Einstellung gilt nur für Sie. | Which emails would you like to receive? This setting applies only to you. | Какие письма вы хотите получать? Настройка действует только для вас. |
 | `notify.newLead` | Neue Anfrage über die Website | New lead from the website | Новая заявка с сайта |
@@ -253,20 +281,21 @@
 | `members.accessDisabled` | Zugang deaktiviert | Access disabled | Доступ отключён |
 | `members.accessEnabled` | Zugang aktiviert – die Person meldet sich erneut an | Access enabled — the person signs in again | Доступ включён — человек входит заново |
 | `members.pending` | Ausstehende Einladungen | Pending invitations | Ожидают принятия |
-| `members.linkExpired` | Link abgelaufen | link expired | ссылка истекла |
-| `members.until` | bis {date} | until {date} | до {date} |
+| `members.linkExpired` | Link abgelaufen | Link expired | Ссылка истекла |
 | `members.resend` | Erneut senden | Resend | Отправить повторно |
 | `members.resendFailed` | Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut. | The email could not be sent. Please try again later. | Письмо отправить не удалось. Попробуйте позже. |
 | `members.resent` | Neuer Link an {email} gesendet | New link sent to {email} | Новая ссылка отправлена на {email} |
 | `members.revoke` | Zurückziehen | Revoke | Отозвать |
 | `members.revoked` | Einladung zurückgezogen | Invitation revoked | Приглашение отозвано |
 | `members.invite` | Einladen | Invite | Пригласить |
+| `members.inviteSend` | Einladung senden | Send invitation | Отправить приглашение |
+| `members.invitedUntil` | Eingeladen bis {date} | Invited until {date} | Приглашение до {date} |
 
 ## Приём заявок с сайтов
 
 | Ключ | Deutsch | English | Русский |
 |---|---|---|---|
-| `forms.title` | Anfragen von Websites | Leads from websites | Приём заявок с сайтов |
+| `forms.title` | Website-Anfragen | Website leads | Приём с сайта |
 | `forms.new` | Neuer Eingangspunkt | New intake endpoint | Новая точка приёма |
 | `forms.intro` | Ein Eingangspunkt ist die Adresse, an die eine Website Anfragen sendet. Jede Anfrage erscheint unter „Anfragen“ mit dem Status „Neu“. Die technische Anleitung zum Anbinden der Website erhalten Sie von Ihrem Ansprechpartner. | An intake endpoint is the address a website sends leads to. Each lead appears under “Leads” with the status “New”. Technical instructions for connecting the website are available from your contact person. | Точка приёма — адрес, на который сайт отправляет заявки. Каждая заявка появляется в разделе «Заявки» со статусом «Новая». Техническую инструкцию по подключению сайта предоставит ваш контактный специалист. |
 | `forms.none` | Noch keine Eingangspunkte. | No intake endpoints yet. | Точек приёма пока нет. |
@@ -426,6 +455,7 @@
 | `err.contactRequired` | Geben Sie eine E-Mail-Adresse oder Telefonnummer an | Enter an email address or phone number | Укажите email или телефон |
 | `err.alreadyInStatus` | Die Anfrage hat diesen Status bereits | The lead already has this status | Заявка уже в этом статусе |
 | `err.leadChanged` | Die Anfrage wurde inzwischen geändert. Die aktuellen Daten wurden geladen. | The lead has been changed in the meantime. The current data has been loaded. | Заявку уже изменили. Обновлённые данные загружены. |
+| `err.leadTaken` | Diese Anfrage ist bereits {name} zugewiesen. | This lead is already assigned to {name}. | У этой заявки уже есть ответственный: {name}. |
 | `err.assigneeInvalid` | Ungültige Person | Invalid team member | Некорректный сотрудник |
 | `err.assigneeInactive` | Zuweisen lassen sich nur aktive Mitarbeiter des Unternehmens | Only active members of the company can be assigned | Назначить можно только активного сотрудника компании |
 | `err.nameRequired200` | Geben Sie einen Namen an (bis 200 Zeichen) | Enter a name (up to 200 characters) | Укажите имя (до 200 символов) |

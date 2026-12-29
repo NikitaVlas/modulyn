@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Brand, Button, Card, Centered, Field, Notice } from '../../components/ui';
+import { Brand, Button, Card, Centered, Field, Notice, PageTitle, buttonClass } from '../../components/ui';
 import { LanguageSwitcher, useI18n } from '../../i18n/client';
 import { ApiError, post } from './api';
 
@@ -49,7 +49,7 @@ function RequestLink() {
   return (
     <Centered>
       <Header />
-      <h1 className="mb-6 mt-3 text-2xl font-semibold tracking-tight">{t('reset.title')}</h1>
+      <div className="mb-6 mt-4"><PageTitle>{t('reset.title')}</PageTitle></div>
       <Card>
         {sent ? (
           <Notice tone="info">{t('reset.sent', { email })}</Notice>
@@ -57,11 +57,11 @@ function RequestLink() {
           <form onSubmit={submit} className="space-y-4">
             {error && <Notice>{error}</Notice>}
             <Field label={t('common.email')} type="email" autoComplete="username" required maxLength={320} value={email} onChange={e => setEmail(e.target.value)} />
-            <Button type="submit" disabled={busy}>{busy ? t('common.sending') : t('reset.send')}</Button>
+            <Button full type="submit" disabled={busy}>{busy ? t('common.sending') : t('reset.send')}</Button>
           </form>
         )}
       </Card>
-      <Link href="/login" className="mt-4 block text-center text-sm text-slate-600 hover:text-brand">{t('reset.toLogin')}</Link>
+      <Link href="/login" className={buttonClass('quiet', 'mt-3 w-full')}>{t('reset.toLogin')}</Link>
     </Centered>
   );
 }
@@ -87,19 +87,19 @@ function NewPassword({ token }: { token: string }) {
   return (
     <Centered>
       <Header />
-      <h1 className="mb-6 mt-3 text-2xl font-semibold tracking-tight">{t('reset.newTitle')}</h1>
+      <div className="mb-6 mt-4"><PageTitle>{t('reset.newTitle')}</PageTitle></div>
       <Card>
         {done ? (
           <div className="space-y-4">
             <Notice tone="info">{t('reset.done')}</Notice>
-            <Link href="/login" className="block w-full rounded-md bg-brand px-4 py-2 text-center text-sm font-medium text-white hover:bg-brand-dark">{t('common.signIn')}</Link>
+            <Link href="/login" className={buttonClass('primary', 'w-full')}>{t('common.signIn')}</Link>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
             {error && <Notice>{error}</Notice>}
             <Field label={t('password.new')} type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
             <Field label={t('password.repeat')} type="password" autoComplete="new-password" required value={repeat} onChange={e => setRepeat(e.target.value)} />
-            <Button type="submit" disabled={busy}>{busy ? t('common.saving') : t('password.save')}</Button>
+            <Button full type="submit" disabled={busy}>{busy ? t('common.saving') : t('password.save')}</Button>
           </form>
         )}
       </Card>

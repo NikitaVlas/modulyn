@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type {
   FormEndpointCreatedResponse, FormEndpointInfo, FormEndpointMode, FormFieldMapping, FormSecretResponse, FormSubmissionEntry,
 } from '@modulyn/contracts';
-import { Button, Field, Notice } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import { Button, Field, Notice, PageTitle, SectionTitle, buttonClass, inputClass, labelClass } from '../../components/ui';
 import { useI18n } from '../../i18n/client';
 import { ApiError, api, post } from '../auth/api';
 
@@ -67,12 +68,12 @@ export function FormsAdmin() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('forms.title')}</h1>
-        {editing === null && <div className="w-full sm:w-56"><Button onClick={() => { setEditing('new'); setSecret(null); }}>{t('forms.new')}</Button></div>}
+        <PageTitle>{t('forms.title')}</PageTitle>
+        {editing === null && <Button onClick={() => { setEditing('new'); setSecret(null); }}><Icon name="plus" />{t('forms.new')}</Button>}
       </div>
-      <p className="mb-6 max-w-3xl text-sm leading-6 text-slate-600">{t('forms.intro')}</p>
+      <p className="mb-6 max-w-3xl text-muted">{t('forms.intro')}</p>
       {message && <div className="mb-4"><Notice tone={message.tone}>{message.text}</Notice></div>}
       {secret && <SecretBox name={secret.name} value={secret.value} onClose={() => setSecret(null)} />}
       {editing !== null && (
@@ -84,70 +85,70 @@ export function FormsAdmin() {
         }} />
       )}
 
-      {!endpoints ? <p className="text-sm text-slate-500">{t('common.loading')}</p> : endpoints.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500">{t('forms.none')}</p>
+      {!endpoints ? <p className="text-sm text-muted">{t('common.loading')}</p> : endpoints.length === 0 ? (
+        <p className="border-y border-line px-2 py-5 text-muted">{t('forms.none')}</p>
       ) : (
         <ul className="space-y-3">
           {endpoints.map(e => (
-            <li key={e.id} className={`rounded-lg border border-slate-200 bg-white p-4 text-sm ${e.isActive ? '' : 'opacity-60'}`}>
+            <li key={e.id} className={`rounded-xl bg-panel p-5 text-[15px] ${e.isActive ? '' : 'opacity-60'}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-medium">{e.name} {!e.isActive && <span className="ml-1 text-xs text-slate-500">{t('forms.disabledTag')}</span>}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[17px] font-semibold">{e.name} {!e.isActive && <span className="ml-1 text-sm text-muted">{t('forms.disabledTag')}</span>}</p>
+                  <p className="text-sm text-muted">
                     {t(`forms.mode.${e.mode}` as const)}{e.sourceDetail && <> · {t('forms.type', { type: e.sourceDetail })}</>} · {t('forms.lastLead', { date: e.lastUsedAt ? dateTime(e.lastUsedAt) : '—' })}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button disabled={busy} onClick={() => { setEditing(e); setSecret(null); }} className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50">{t('common.edit')}</button>
-                  {e.mode === 'SERVER' && <button disabled={busy} onClick={() => rotate(e)} className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50">{t('forms.rotate')}</button>}
-                  <button disabled={busy} onClick={() => toggle(e)} className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50">{t(e.isActive ? 'common.disable' : 'common.enable')}</button>
+                  <button disabled={busy} onClick={() => { setEditing(e); setSecret(null); }} className={buttonClass('secondary')}>{t('common.edit')}</button>
+                  {e.mode === 'SERVER' && <button disabled={busy} onClick={() => rotate(e)} className={buttonClass('secondary')}>{t('forms.rotate')}</button>}
+                  <button disabled={busy} onClick={() => toggle(e)} className={buttonClass('secondary')}>{t(e.isActive ? 'common.disable' : 'common.enable')}</button>
                 </div>
               </div>
-              <dl className="mt-3 grid gap-1 text-xs sm:grid-cols-[12rem_1fr]">
-                <dt className="text-slate-500">{t('forms.url')}</dt>
-                <dd className="flex min-w-0 items-center gap-2"><code className="truncate rounded bg-slate-100 px-1.5 py-0.5">{e.intakeUrl}</code><Copy text={e.intakeUrl} /></dd>
-                {e.mode === 'SERVER' && <><dt className="text-slate-500">{t('forms.secret')}</dt><dd><code>{e.secretPrefix}…</code> <span className="text-slate-500">{t('forms.secretOnce')}</span></dd></>}
-                {e.mode === 'BROWSER' && <><dt className="text-slate-500">{t('forms.origins')}</dt><dd>{e.allowedOrigins.join(', ')}</dd></>}
-                {(e.fieldMapping?.extra?.length ?? 0) > 0 && <><dt className="text-slate-500">{t('forms.extraShort')}</dt><dd>{e.fieldMapping?.extra?.map(x => `${x.label} (${x.field})`).join(', ')}</dd></>}
+              <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-[12rem_1fr]">
+                <dt className="text-muted">{t('forms.url')}</dt>
+                <dd className="flex min-w-0 items-center gap-2"><code className="truncate rounded bg-white px-1.5 py-0.5">{e.intakeUrl}</code><Copy text={e.intakeUrl} /></dd>
+                {e.mode === 'SERVER' && <><dt className="text-muted">{t('forms.secret')}</dt><dd><code>{e.secretPrefix}…</code> <span className="text-muted">{t('forms.secretOnce')}</span></dd></>}
+                {e.mode === 'BROWSER' && <><dt className="text-muted">{t('forms.origins')}</dt><dd>{e.allowedOrigins.join(', ')}</dd></>}
+                {(e.fieldMapping?.extra?.length ?? 0) > 0 && <><dt className="text-muted">{t('forms.extraShort')}</dt><dd>{e.fieldMapping?.extra?.map(x => `${x.label} (${x.field})`).join(', ')}</dd></>}
               </dl>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="mt-10">
+      <section className="mt-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{t('forms.log')}</h2>
-          <select aria-label={t('forms.endpoint')} value={filter} onChange={e => setFilter(e.target.value)} className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm">
+          <SectionTitle>{t('forms.log')}</SectionTitle>
+          <select aria-label={t('forms.endpoint')} value={filter} onChange={e => setFilter(e.target.value)} className={`${inputClass} !w-auto max-w-full`}>
             <option value="">{t('forms.allEndpoints')}</option>
             {endpoints?.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
           </select>
         </div>
-        <p className="mb-3 text-xs text-slate-500">{t('forms.logNote')}</p>
-        {journal.length === 0 ? <p className="text-sm text-slate-500">{t('forms.logEmpty')}</p> : (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <p className="mb-3 text-sm text-muted">{t('forms.logNote')}</p>
+        {journal.length === 0 ? <p className="text-sm text-muted">{t('forms.logEmpty')}</p> : (
+          <div className="overflow-x-auto border-t-2 border-ink">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-line text-sm text-muted">
                 <tr><th className="px-4 py-2">{t('forms.col.time')}</th><th className="px-4 py-2">{t('forms.endpoint')}</th><th className="px-4 py-2">{t('forms.col.result')}</th><th className="px-4 py-2" /></tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-soft">
                 {journal.map(s => (
                   <tr key={s.id}>
                     <td className="whitespace-nowrap px-4 py-2">{dateTime(s.createdAt)}</td>
                     <td className="px-4 py-2">{s.endpointName}</td>
-                    <td className={`px-4 py-2 ${s.status === 'REJECTED' ? 'text-red-700' : s.status === 'DUPLICATE' ? 'text-slate-500' : ''}`}>
+                    <td className={`px-4 py-2 ${s.status === 'REJECTED' ? 'text-danger' : s.status === 'DUPLICATE' ? 'text-muted' : ''}`}>
                       {t(`forms.status.${s.status}` as const)}
-                      {s.errorCode && <span className="text-xs"> · {isReason(s.errorCode) ? t(`forms.reason.${s.errorCode}` as const) : s.errorCode}</span>}
+                      {s.errorCode && <span className="text-sm"> · {isReason(s.errorCode) ? t(`forms.reason.${s.errorCode}` as const) : s.errorCode}</span>}
                     </td>
-                    <td className="px-4 py-2 text-right">{s.leadId && <Link href={`/leads/${s.leadId}`} className="text-brand hover:underline">{t('forms.openLead')}</Link>}</td>
+                    <td className="px-4 py-2 text-right">{s.leadId && <Link href={`/leads/${s.leadId}`} className="text-brand-text hover:underline">{t('forms.openLead')}</Link>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 
@@ -155,7 +156,7 @@ function Copy({ text }: { text: string }) {
   const { t } = useI18n();
   const [done, setDone] = useState(false);
   return (
-    <button type="button" className="shrink-0 rounded border border-slate-300 px-2 py-0.5 hover:bg-slate-50"
+    <button type="button" className="shrink-0 min-h-9 rounded-lg border border-line-strong bg-white px-2.5 text-sm hover:bg-panel"
       onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }}>
       {done ? t('common.copied') : t('common.copy')}
     </button>
@@ -165,11 +166,11 @@ function Copy({ text }: { text: string }) {
 function SecretBox({ name, value, onClose }: { name: string; value: string; onClose: () => void }) {
   const { t } = useI18n();
   return (
-    <div role="status" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+    <div role="status" className="mb-6 rounded-xl bg-[#fdf0d8] p-5 text-[15px]">
       <p className="font-medium">{t('forms.secretTitle', { name })}</p>
-      <p className="mt-1 text-amber-900">{t('forms.secretText')}</p>
+      <p className="mt-1 text-[#7a4300]">{t('forms.secretText')}</p>
       <div className="mt-3 flex min-w-0 items-center gap-2"><code className="truncate rounded bg-white px-2 py-1">{value}</code><Copy text={value} /></div>
-      <button onClick={onClose} className="mt-3 text-xs text-amber-900 underline">{t('forms.secretSaved')}</button>
+      <button onClick={onClose} className="mt-3 min-h-11 font-medium text-[#7a4300] underline">{t('forms.secretSaved')}</button>
     </div>
   );
 }
@@ -208,9 +209,9 @@ function EndpointForm({ endpoint, onCancel, onSaved }: {
     finally { setBusy(false); }
   }
 
-  const area = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
+  const area = `${inputClass} font-mono text-sm`;
   return (
-    <form onSubmit={submit} className="mb-8 space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={submit} className="mb-8 space-y-4 rounded-xl bg-panel p-5">
       <h2 className="font-semibold">{endpoint ? t('forms.editTitle', { name: endpoint.name }) : t('forms.new')}</h2>
       {error && <Notice>{error}</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -218,30 +219,30 @@ function EndpointForm({ endpoint, onCancel, onSaved }: {
         <Field label={t('forms.typeLabel')} maxLength={50} placeholder="trial" value={form.sourceDetail} onChange={e => setForm({ ...form, sourceDetail: e.target.value })} />
       </div>
       {!endpoint && (
-        <fieldset className="text-sm">
-          <legend className="mb-1 font-medium text-slate-700">{t('forms.howSends')}</legend>
+        <fieldset className="text-[15px]">
+          <legend className="mb-1 font-medium text-ink">{t('forms.howSends')}</legend>
           {(['SERVER', 'BROWSER'] as const).map(m => (
-            <label key={m} className="mt-1 flex items-start gap-2">
-              <input type="radio" name="mode" checked={form.mode === m} onChange={() => setForm({ ...form, mode: m })} className="mt-1" />
-              <span>{t(`forms.mode.${m}` as const)} — <span className="text-slate-500">{t(`forms.modeHint.${m}` as const)}</span></span>
+            <label key={m} className="mt-1 flex min-h-11 cursor-pointer items-start gap-2.5 py-2">
+              <input type="radio" name="mode" checked={form.mode === m} onChange={() => setForm({ ...form, mode: m })} className="mt-0.5 size-[18px] shrink-0 accent-brand" />
+              <span>{t(`forms.mode.${m}` as const)} — <span className="text-muted">{t(`forms.modeHint.${m}` as const)}</span></span>
             </label>
           ))}
         </fieldset>
       )}
       {form.mode === 'BROWSER' && (
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">{t('forms.originsLabel')}</span>
+        <label className={labelClass}>
+          <span className="mb-1.5 block">{t('forms.originsLabel')}</span>
           <textarea rows={2} className={area} placeholder="https://example.com" value={form.origins} onChange={e => setForm({ ...form, origins: e.target.value })} />
         </label>
       )}
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium text-slate-700">{t('forms.extraLabel')}</span>
-        <span className="mb-1 block text-xs text-slate-500">{t('forms.extraHint')}</span>
+      <label className={labelClass}>
+        <span className="mb-1.5 block">{t('forms.extraLabel')}</span>
+        <span className="mb-1.5 block font-normal text-muted">{t('forms.extraHint')}</span>
         <textarea rows={2} className={area} value={form.extra} onChange={e => setForm({ ...form, extra: e.target.value })} />
       </label>
       <div className="flex flex-wrap gap-3">
-        <div className="w-40"><Button type="submit" disabled={busy}>{busy ? t('common.saving') : endpoint ? t('common.save') : t('forms.create')}</Button></div>
-        <div className="w-32"><Button type="button" variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button></div>
+        <Button type="submit" disabled={busy}>{busy ? t('common.saving') : endpoint ? t('common.save') : t('forms.create')}</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
       </div>
     </form>
   );

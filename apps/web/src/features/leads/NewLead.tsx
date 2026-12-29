@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, Field, Notice } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import { Button, Field, Notice, PageTitle, buttonClass, inputClass, labelClass } from '../../components/ui';
 import { useI18n } from '../../i18n/client';
 import { ApiError, post } from '../auth/api';
 
@@ -32,20 +33,18 @@ export function NewLead() {
 
   return (
     <div className="max-w-xl">
-      <Link href="/leads" className="text-sm text-brand hover:underline">{t('leads.backToAll')}</Link>
-      <h1 className="mb-6 mt-2 text-2xl font-semibold tracking-tight">{t('leads.new')}</h1>
-      <form onSubmit={submit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        {error && <Notice>{error}</Notice>}
-        <Field label={t('common.name')} required maxLength={200} value={form.name} onChange={set('name')} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t('common.email')} type="email" maxLength={320} value={form.email} onChange={set('email')} />
-          <Field label={t('common.phone')} type="tel" maxLength={50} value={form.phone} onChange={set('phone')} />
-        </div>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">{t('leads.messageOptional')}</span>
-          <textarea rows={4} maxLength={5000} value={form.message} onChange={set('message')} className="w-full rounded-md border border-slate-300 px-3 py-2" />
+      <Link href="/leads" className={buttonClass('quiet', '-ml-2.5')}><Icon name="back" />{t('leads.backToAll')}</Link>
+      <div className="mb-6 mt-1"><PageTitle>{t('leads.new')}</PageTitle><p className="mt-1.5 text-muted">{t('leads.newIntro')}</p></div>
+      <form onSubmit={submit} className="space-y-5">
+        <Field label={t('common.name')} autoComplete="off" required maxLength={200} value={form.name} onChange={set('name')} />
+        <Field label={t('common.phone')} type="tel" autoComplete="off" maxLength={50} value={form.phone} onChange={set('phone')} />
+        <Field label={t('common.email')} type="email" autoComplete="off" maxLength={320} value={form.email} onChange={set('email')} />
+        <label className={labelClass}>
+          <span className="mb-1.5 block">{t('leads.messageOptional')}</span>
+          <textarea rows={3} maxLength={5000} value={form.message} onChange={set('message')} className={`${inputClass} font-normal`} />
         </label>
-        <div className="w-56"><Button type="submit" disabled={busy}>{busy ? t('common.saving') : t('leads.create')}</Button></div>
+        {error && <Notice>{error}</Notice>}
+        <Button type="submit" disabled={busy}>{busy ? t('common.saving') : t('leads.create')}</Button>
       </form>
     </div>
   );

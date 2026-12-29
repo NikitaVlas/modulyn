@@ -13,9 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await serverLocale();
-  const { color, ...brand } = serverBrand();
+  const { colors, ...brand } = serverBrand();
   return (
-    <html lang={locale} style={{ '--brand': color } as CSSProperties}>
+    <html lang={locale} style={{ '--brand': colors.brand, '--on-brand': colors.onBrand, '--brand-hover': colors.hover, '--brand-text': colors.text } as CSSProperties}>
       <body><BrandProvider brand={brand}><I18nProvider initial={locale}>{children}</I18nProvider></BrandProvider></body>
     </html>
   );

@@ -51,11 +51,21 @@ export const common = {
 
   'nav.home': { de: 'Startseite', en: 'Home', ru: 'Главная' },
   'nav.leads': { de: 'Anfragen', en: 'Leads', ru: 'Заявки' },
-  'nav.intake': { de: 'Anfragen-Eingang', en: 'Lead intake', ru: 'Приём заявок' },
+  'nav.intake': { de: 'Website-Anfragen', en: 'Website leads', ru: 'Приём с сайта' },
   'nav.users': { de: 'Benutzer', en: 'Users', ru: 'Пользователи' },
   'nav.notifications': { de: 'Benachrichtigungen', en: 'Notifications', ru: 'Уведомления' },
-  'nav.switchCompany': { de: 'Unternehmen wechseln', en: 'Switch company', ru: 'Сменить компанию' },
   'nav.password': { de: 'Passwort', en: 'Password', ru: 'Пароль' },
+  'nav.settings': { de: 'Einstellungen', en: 'Settings', ru: 'Настройки' },
+  'nav.main': { de: 'Hauptmenü', en: 'Main menu', ru: 'Основное меню' },
+  'nav.quick': { de: 'Schnellzugriff', en: 'Quick menu', ru: 'Быстрое меню' },
+  'nav.adminGroup': { de: 'Verwaltung', en: 'Administration', ru: 'Администратору' },
+  'nav.add': { de: 'Neu', en: 'Add', ru: 'Добавить' },
+  'nav.menu': { de: 'Menü', en: 'Menu', ru: 'Меню' },
+  'nav.closeMenu': { de: 'Menü schließen', en: 'Close menu', ru: 'Закрыть меню' },
+  'nav.collapse': { de: 'Menü einklappen', en: 'Collapse menu', ru: 'Свернуть меню' },
+  'nav.expand': { de: 'Menü ausklappen', en: 'Expand menu', ru: 'Развернуть меню' },
+  'nav.skip': { de: 'Zum Inhalt springen', en: 'Skip to content', ru: 'Перейти к содержанию' },
+  'nav.newLeads': { de: 'Neue Anfragen: {count}', en: 'New leads: {count}', ru: 'Новых заявок: {count}' },
 
   'client.generic': {
     de: 'Die Anfrage an den Server ist fehlgeschlagen. Bitte versuchen Sie es erneut.',

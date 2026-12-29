@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { AuthProvidersResponse, LoginResponse, TenantInfoResponse } from '@modulyn/contracts';
-import { Brand, Button, Card, Centered, Field, Notice } from '../../components/ui';
+import { Brand, Button, Card, Centered, Field, Notice, PageTitle, buttonClass } from '../../components/ui';
 import { LanguageSwitcher, useI18n } from '../../i18n/client';
 import { ApiError, api, originOf, post } from './api';
 
@@ -79,13 +79,13 @@ export function LoginForm({ context, hosting, tenant, error, returnTo }: Props) 
     return (
       <Centered>
         {header}
-        <h1 className="mb-2 mt-3 text-2xl font-semibold tracking-tight">{t('login.mfaTitle')}</h1>
-        <p className="mb-6 text-sm text-slate-600">{t('login.mfaText')}</p>
+        <div className="mb-2 mt-4"><PageTitle>{t('login.mfaTitle')}</PageTitle></div>
+        <p className="mb-6 text-sm text-muted">{t('login.mfaText')}</p>
         <Card>
           <form onSubmit={submitCode} className="space-y-4">
             {message && <Notice>{message}</Notice>}
             <Field label={t('login.code')} autoComplete="one-time-code" required maxLength={16} value={code} onChange={e => setCode(e.target.value)} />
-            <Button type="submit" disabled={busy}>{busy ? t('common.checking') : t('common.confirm')}</Button>
+            <Button full type="submit" disabled={busy}>{busy ? t('common.checking') : t('common.confirm')}</Button>
           </form>
         </Card>
       </Centered>
@@ -94,19 +94,19 @@ export function LoginForm({ context, hosting, tenant, error, returnTo }: Props) 
   return (
     <Centered>
       {header}
-      <h1 className="mb-6 mt-3 text-2xl font-semibold tracking-tight">{title}</h1>
+      <div className="mb-6 mt-4"><PageTitle>{title}</PageTitle></div>
       <Card>
         <form onSubmit={submit} className="space-y-4">
           {message && <Notice>{message}</Notice>}
           <Field label={t('common.email')} type="email" name="email" autoComplete="username" required maxLength={320} value={email} onChange={e => setEmail(e.target.value)} />
           <Field label={t('common.password')} type="password" name="password" autoComplete="current-password" required maxLength={1024} value={password} onChange={e => setPassword(e.target.value)} />
-          <Button type="submit" disabled={busy}>{busy ? t('common.signingIn') : t('common.signIn')}</Button>
+          <Button full type="submit" disabled={busy}>{busy ? t('common.signingIn') : t('common.signIn')}</Button>
         </form>
         {google && (
           <>
-            <div className="my-4 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />{t('common.or')}<span className="h-px flex-1 bg-slate-200" /></div>
+            <div className="my-4 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-line" />{t('common.or')}<span className="h-px flex-1 bg-line" /></div>
             <a href={'/api/auth/google' + (tenant ? `?tenant=${encodeURIComponent(tenant)}` : '')}
-              className="block w-full rounded-md border border-slate-300 bg-white px-4 py-2 text-center text-sm font-medium text-slate-800 hover:bg-slate-50">
+              className={buttonClass('secondary', 'w-full')}>
               {t('login.google')}
             </a>
           </>
@@ -114,8 +114,8 @@ export function LoginForm({ context, hosting, tenant, error, returnTo }: Props) 
       </Card>
       {context === 'app' && (
         <>
-          <Link href="/reset-password" className="mt-4 block text-center text-sm text-slate-600 hover:text-brand">{t('login.forgot')}</Link>
-          <p className="mt-4 text-xs leading-5 text-slate-500">{t('login.noSignup')}</p>
+          <Link href="/reset-password" className={buttonClass('quiet', 'mt-3 w-full')}>{t('login.forgot')}</Link>
+          <p className="mt-3 text-center text-sm text-muted">{t('login.noSignup')}</p>
         </>
       )}
     </Centered>

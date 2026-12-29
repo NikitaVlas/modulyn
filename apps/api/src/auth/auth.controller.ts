@@ -27,8 +27,8 @@ import { SessionsService } from './sessions.service.js';
 import { ThrottleService } from './throttle.service.js';
 import { TokensService, safeEqual } from './tokens.service.js';
 
-/** Куда можно вернуть после входа (Phase 12, 12.6): только список, карточка заявки и настройки писем этой же компании. */
-const RETURN_TO = /^\/(?:notifications|leads(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)$/i;
+/** Куда можно вернуть после входа (Phase 12, 12.6): только список, карточка заявки и настройки этой же компании. */
+const RETURN_TO = /^\/(?:settings|password|notifications|leads(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)$/i;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{20,128}$/;
 
 function context(): RequestContext {

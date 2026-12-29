@@ -4,7 +4,7 @@ import { type Hosting } from '@modulyn/contracts';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AppMeResponse } from '@modulyn/contracts';
-import { Brand, Button, Card, Centered, Loading, Notice } from '../../components/ui';
+import { Brand, Button, Card, Centered, Loading, Notice, PageTitle, buttonClass } from '../../components/ui';
 import { LanguageSwitcher, useAccountLocale, useI18n } from '../../i18n/client';
 import { ApiError, api, originOf, post } from './api';
 import { PasswordForm } from './PasswordForm';
@@ -47,27 +47,27 @@ export function AppHome({ hosting, error, choose }: { hosting: Hosting; error?: 
   return (
     <Centered>
       <div className="flex items-center justify-between gap-3"><Brand /><LanguageSwitcher signedIn /></div>
-      <h1 className="mb-1 mt-3 text-2xl font-semibold tracking-tight">{t('app.chooseCompany')}</h1>
-      <p className="mb-6 text-sm text-slate-600">{me.user.name} · {me.user.email}</p>
+      <div className="mb-1 mt-4"><PageTitle>{t('app.chooseCompany')}</PageTitle></div>
+      <p className="mb-6 text-sm text-muted">{me.user.name} · {me.user.email}</p>
       {error === 'no-access' && <div className="mb-4"><Notice>{t('app.noAccess')}</Notice></div>}
       <Card>
         {me.companies.length === 0
-          ? <p className="text-sm text-slate-600">{t('app.noCompanies')}</p>
+          ? <p className="text-sm text-muted">{t('app.noCompanies')}</p>
           : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line-soft">
               {me.companies.map(c => (
                 <li key={c.slug}>
-                  <a href={originOf(c.slug, hosting) + '/api/auth/handoff/start'} className="flex items-center justify-between py-3 hover:text-brand">
+                  <a href={originOf(c.slug, hosting) + '/api/auth/handoff/start'} className="flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-panel">
                     <span className="font-medium">{c.displayName}</span>
-                    <span className="text-xs text-slate-500">{t(`role.${c.role}` as const)}</span>
+                    <span className="text-sm text-muted">{t(`role.${c.role}` as const)}</span>
                   </a>
                 </li>
               ))}
             </ul>
           )}
       </Card>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <a href="/password" className="rounded-md border border-slate-300 bg-white px-4 py-2 text-center text-sm font-medium text-slate-800 hover:bg-slate-50">{t('app.changePassword')}</a>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <a href="/password" className={buttonClass('secondary')}>{t('app.changePassword')}</a>
         <Button variant="secondary" onClick={logout}>{t('common.signOut')}</Button>
       </div>
     </Centered>

@@ -169,6 +169,11 @@ export const server = {
     en: 'The lead has been changed in the meantime. The current data has been loaded.',
     ru: 'Заявку уже изменили. Обновлённые данные загружены.',
   },
+  'err.leadTaken': {
+    de: 'Diese Anfrage ist bereits {name} zugewiesen.',
+    en: 'This lead is already assigned to {name}.',
+    ru: 'У этой заявки уже есть ответственный: {name}.',
+  },
   'err.assigneeInvalid': { de: 'Ungültige Person', en: 'Invalid team member', ru: 'Некорректный сотрудник' },
   'err.assigneeInactive': {
     de: 'Zuweisen lassen sich nur aktive Mitarbeiter des Unternehmens',

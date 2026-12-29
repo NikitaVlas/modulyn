@@ -49,7 +49,7 @@
 3. `docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d --wait`.
 4. `pnpm platform:admin create --email <ваш email> --name "<имя>"` → вход на `admin.<домен>`, смена пароля, второй фактор.
 5. «Компании» → «Новая компания»: Nova (`nova`), первый администратор — приглашение по email.
-6. Администратор Nova → «Приём заявок» → «Новая точка приёма»: «С сервера сайта», тип `trial`, доп. поле `program = Программа`.
+6. Администратор Nova → «Приём с сайта» → «Новая точка приёма»: «С сервера сайта», тип `trial`, доп. поле `program = Программа`.
 7. На сервере сайта Nova (Strato) в `api/config.php`: `CRM_INGEST_URL` и `CRM_INGESTION_SECRET` — [integrations/web-forms.md](integrations/web-forms.md), раздел 4.
 8. Пробная заявка с сайта → появилась в «Заявках», журнал — «Принята»; письма сайта приходят как раньше.
 9. Первая ночная копия и `pnpm db:restore-check` по ней.

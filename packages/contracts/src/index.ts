@@ -137,7 +137,11 @@ export interface LeadListItem {
 }
 
 /** GET /api/leads — страница списка (L2). */
-export interface LeadListResponse { items: LeadListItem[]; total: number; page: number; pageSize: number }
+export interface LeadListResponse {
+  items: LeadListItem[]; total: number; page: number; pageSize: number;
+  /** Phase 13: сегодня по времени компании, чтобы отметить просроченные даты. */
+  today: string;
+}
 
 export interface LeadHistoryEntry { id: string; previousStatus: LeadStatus | null; newStatus: LeadStatus; changedBy: PersonRef | null; createdAt: string }
 
@@ -163,8 +167,13 @@ export interface LeadContactEvent { id: string; kind: 'SCHEDULED' | 'DONE' | 'CA
 export interface LeadContactedRequest { body?: string; nextContactOn?: string }
 /** PUT /api/leads/:id/next-contact */
 export interface SetNextContactRequest { date: string | null }
-/** GET /api/leads/today — сегодняшние и просроченные. */
-export interface LeadsTodayResponse { today: string; scope: 'mine' | 'all'; items: LeadListItem[]; total: number }
+/** Строка на главной (Phase 13, U8): snippet — начало последней заметки, а если её нет, сообщения из заявки. */
+export interface LeadHomeItem extends LeadListItem { snippet: string | null }
+/** GET /api/leads/today — сегодняшние и просроченные; unanswered — новые заявки, которые ещё никто не взял и на которые не ответили. */
+export interface LeadsTodayResponse {
+  today: string; scope: 'mine' | 'all'; items: LeadHomeItem[]; total: number;
+  unanswered: { items: LeadHomeItem[]; total: number };
+}
 /** GET, PUT /api/notifications/settings — свои переключатели писем. */
 export interface NotificationSettings { newLead: boolean; assigned: boolean; daily: boolean }
 
@@ -176,6 +185,8 @@ export interface ChangeLeadStatusRequest { from: LeadStatus; to: LeadStatus }
 
 /** PUT /api/leads/:id/assignee — только администратор компании (L5). */
 export interface AssignLeadRequest { userId: string | null }
+
+/** POST /api/leads/:id/take — «Взять себе» (Phase 13, U7): без тела, для обеих ролей; занятая заявка — 409 LEAD_TAKEN. */
 
 /** GET /api/leads/assignees — активные участники компании для фильтра и назначения. */
 export interface LeadAssignee { userId: string; name: string; role: TenantRole }

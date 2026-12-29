@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_NAMES, LOCALES, formatDate, formatDateTime, formatDay, translate,
+  DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_NAMES, LOCALES, formatDate, formatDateTime, formatDay, formatDayLong, formatDayName, translate,
   type Locale, type MessageKey, type Params,
 } from '@modulyn/i18n';
 
@@ -33,6 +33,10 @@ interface I18n {
   date: (value: string | Date) => string;
   /** Дата без времени (ГГГГ-ММ-ДД), Phase 12. */
   day: (value: string) => string;
+  /** «Вторник, 29 декабря» (Phase 13). */
+  dayLong: (value: string) => string;
+  /** «чт, 31 декабря»; today — чтобы показать год, если он другой. */
+  dayName: (value: string, today: string) => string;
   /** Сменить язык: cookie и страница — всегда; persist — ещё и в аккаунте (для вошедшего человека). */
   setLocale: (locale: Locale, options?: { persist?: boolean }) => void;
 }
@@ -63,6 +67,8 @@ export function I18nProvider({ initial, children }: { initial: Locale; children:
     dateTime: v => formatDateTime(locale, v),
     date: v => formatDate(locale, v),
     day: v => formatDay(locale, v),
+    dayLong: v => formatDayLong(locale, v),
+    dayName: (v, today) => formatDayName(locale, v, today),
     setLocale,
   }), [locale, setLocale]);
 
@@ -89,11 +95,11 @@ export function useAccountLocale(accountLocale: Locale | undefined): void {
 export function LanguageSwitcher({ signedIn = false, className = '' }: { signedIn?: boolean; className?: string }) {
   const { locale, setLocale, t } = useI18n();
   return (
-    <div role="group" aria-label={t('common.language')} className={`inline-flex rounded-md border border-slate-300 bg-white text-xs ${className}`}>
+    <div role="group" aria-label={t('common.language')} className={`inline-flex gap-1 ${className}`}>
       {LOCALES.map(l => (
         <button key={l} type="button" lang={l} title={LOCALE_NAMES[l]} aria-pressed={l === locale}
           onClick={() => { if (l !== locale) setLocale(l, { persist: signedIn }); }}
-          className={`px-2 py-1 font-medium uppercase first:rounded-l-md last:rounded-r-md ${l === locale ? 'bg-brand text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
+          className={`min-h-11 min-w-11 rounded-lg px-2 text-sm font-medium uppercase ${l === locale ? 'bg-ink text-white' : 'text-panel-muted hover:bg-panel'}`}>
           {l}
         </button>
       ))}

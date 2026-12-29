@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_LOCALE, LOCALES, MESSAGE_ENTRIES, SECTIONS, formatDate, isLocale, placeholdersOf, toLocale, translate,
+  DEFAULT_LOCALE, LOCALES, MESSAGE_ENTRIES, SECTIONS, formatDate, formatDayLong, formatDayName, isLocale, placeholdersOf, toLocale, translate,
 } from '../dist/index.js';
 
 test('German is the default language; unknown values fall back to it', () => {
@@ -38,12 +38,12 @@ test('every phrase is filled in every language with the same placeholders', () =
 });
 
 test('translation and placeholders', () => {
-  assert.equal(translate('de', 'tenant.welcome', { name: 'Anna' }), 'Willkommen, Anna');
+  assert.equal(translate('de', 'members.roleOf', { name: 'Anna' }), 'Rolle von Anna');
   assert.equal(translate('en', 'leads.page', { page: 2, pages: 5 }), 'Page 2 of 5');
   assert.equal(translate('ru', 'leadStatus.NEW'), 'Новая');
   assert.equal(translate('de', 'leadStatus.CONVERTED'), 'Gewonnen');
   assert.equal(translate('de', 'role.MANAGER'), 'Mitarbeiter', 'glossary: Manager = Mitarbeiter');
-  assert.equal(translate('en', 'tenant.welcome'), 'Welcome, {name}', 'missing parameter stays visible');
+  assert.equal(translate('en', 'members.roleOf'), 'Role of {name}', 'missing parameter stays visible');
 });
 
 test('dates follow the language', () => {
@@ -51,4 +51,9 @@ test('dates follow the language', () => {
   assert.match(formatDate('de', d), /^19\.11\.2026$/);
   assert.match(formatDate('en', d), /^19\/11\/2026$/);
   assert.match(formatDate('ru', d), /^19\.11\.2026$/);
+  assert.equal(formatDayLong('de', '2026-12-29'), 'Dienstag, 29. Dezember');
+  assert.equal(formatDayLong('ru', '2026-12-29'), 'Вторник, 29 декабря', 'starts with a capital letter');
+  assert.match(formatDayLong('en', '2026-12-29'), /^Tuesday,? 29 December$/);
+  assert.match(formatDayName('de', '2026-12-31', '2026-12-29'), /^Do\.?, 31\. Dezember$/);
+  assert.match(formatDayName('de', '2027-01-04', '2026-12-29'), /2027/, 'another year is shown');
 });

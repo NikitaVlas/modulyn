@@ -25,6 +25,8 @@ export interface LeadRow {
   id: string; name: string; email: string | null; phone: string | null; source: 'WEB_FORM' | 'MANUAL';
   sourceDetail: string | null; status: LeadStatusKey; assignee: PersonRow | null; createdAt: Date; nextContactOn: Date | null;
 }
+/** Строка на главной (Phase 13, U8): последняя заметка, а если заметок нет — сообщение из заявки. */
+export interface LeadHomeRow extends LeadRow { snippet: string | null }
 export interface LeadNoteRow { id: string; body: string; author: PersonRow; createdAt: Date }
 export type LeadContactKind = 'SCHEDULED' | 'DONE' | 'CANCELED';
 export interface LeadContactRow { id: string; kind: LeadContactKind; plannedOn: Date | null; previousOn: Date | null; actor: PersonRow; createdAt: Date }
@@ -44,7 +46,13 @@ const LIST_SELECT = {
   assignedToId: true, assignee: { select: { user: { select: { name: true } } } },
 } as const;
 
+const HOME_SELECT = {
+  ...LIST_SELECT, message: true,
+  notes: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { body: true } },
+} satisfies Prisma.LeadSelect;
+
 type ListRow = Prisma.LeadGetPayload<{ select: typeof LIST_SELECT }>;
+type HomeRow = Prisma.LeadGetPayload<{ select: typeof HOME_SELECT }>;
 
 function toRow(l: ListRow): LeadRow {
   return {
@@ -52,6 +60,8 @@ function toRow(l: ListRow): LeadRow {
     assignee: l.assignedToId && l.assignee ? { userId: l.assignedToId, name: l.assignee.user.name } : null, createdAt: l.createdAt, nextContactOn: l.nextContactOn,
   };
 }
+
+const toHomeRow = (l: HomeRow): LeadHomeRow => ({ ...toRow(l), snippet: l.notes[0]?.body ?? l.message });
 
 /**
  * Данные модуля «Заявки» (Phase 6–7). Всё — в транзакции компании текущего запроса (TenantDb.run, RLS):
@@ -95,10 +105,24 @@ export class LeadsStore {
   }
 
   /** «На сегодня» (Phase 12, N4): дата контакта сегодня или раньше; просроченные — первыми. */
-  async due(today: Date, onlyFor: string | null, take: number): Promise<{ items: LeadRow[]; total: number }> {
+  async due(today: Date, onlyFor: string | null, take: number): Promise<{ items: LeadHomeRow[]; total: number }> {
     const where: Prisma.LeadWhereInput = { nextContactOn: { lte: today }, ...(onlyFor ? leadsInScope(onlyFor) : {}) };
     return this.tenantDb.run(async tx => ({
-      items: (await tx.lead.findMany({ where, select: LIST_SELECT, orderBy: [{ nextContactOn: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }], take })).map(toRow),
+      items: (await tx.lead.findMany({ where, select: HOME_SELECT, orderBy: [{ nextContactOn: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }], take })).map(toHomeRow),
+      total: await tx.lead.count({ where }),
+    }));
+  }
+
+  /**
+   * «Ещё никто не ответил» (Phase 13, U8): как в утреннем письме (N7), но сразу, а не через сутки, и только свободные —
+   * их можно взять себе. Дольше всех ждущие — первыми.
+   */
+  async unanswered(take: number): Promise<{ items: LeadHomeRow[]; total: number }> {
+    const where: Prisma.LeadWhereInput = {
+      status: 'NEW', assignedToId: null, nextContactOn: null, notes: { none: {} }, contactEvents: { none: { kind: 'DONE' } },
+    };
+    return this.tenantDb.run(async tx => ({
+      items: (await tx.lead.findMany({ where, select: HOME_SELECT, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take })).map(toHomeRow),
       total: await tx.lead.count({ where }),
     }));
   }
@@ -188,6 +212,26 @@ export class LeadsStore {
       });
       // Phase 12 (N6): письмо новому ответственному; себе самому и при повторном назначении того же человека — нет.
       if (userId && userId !== actorUserId && userId !== before?.assignedToId) await enqueueAssigned(tx, row.tenantId, id, userId);
+      return 'ok';
+    });
+  }
+
+  /**
+   * «Взять себе» (Phase 13, U7): условный UPDATE «только если ответственного нет». Из двух одновременных попыток проходит одна:
+   * вторая ждёт строку, перечитывает условие и получает имя того, кто успел. Повтор тем же человеком — не ошибка.
+   */
+  async take(id: string, userId: string): Promise<'ok' | 'not-found' | { takenBy: string }> {
+    return this.tenantDb.run(async tx => {
+      const updated = await tx.lead.updateManyAndReturn({ where: { id, assignedToId: null }, data: { assignedToId: userId }, select: { tenantId: true } });
+      const row = updated[0];
+      if (!row) {
+        const current = await tx.lead.findUnique({ where: { id }, select: { assignedToId: true, assignee: { select: { user: { select: { name: true } } } } } });
+        if (!current) return 'not-found';
+        return current.assignedToId === userId ? 'ok' : { takenBy: current.assignee?.user.name ?? '' };
+      }
+      await tx.tenantAuditLog.create({
+        data: { tenantId: row.tenantId, actorUserId: userId, action: 'lead.assigned', entityType: 'lead', entityId: id, metadata: { assigneeUserId: userId } },
+      });
       return 'ok';
     });
   }

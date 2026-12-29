@@ -165,6 +165,34 @@ describe('12.3 next contact and "today"', () => {
     assert.deepEqual((await bAdmin.get('company-b', '/api/leads/today')).json.items, []);
   });
 
+  test('13.5 home: snippet is the latest note or the message; unanswered are new, free, without notes, date or contact, oldest first', async () => {
+    const create = async (name, message) => (await admin.post('nova', '/api/leads', { name, phone: '+49 3', message })).json.id;
+    const home = async (b = admin, q = '') => (await b.get('nova', '/api/leads/today' + q)).json;
+    const waiting = async () => (await home()).unanswered.items.map(i => i.name).filter(n => n.startsWith('Home '));
+    const [a, b, c, d, e] = [await create('Home A', 'Hallo\n\n Welt'), await create('Home B', 'x'.repeat(300)), await create('Home C'), await create('Home D'), await create('Home E')];
+    assert.deepEqual(await waiting(), ['Home A', 'Home B', 'Home C', 'Home D', 'Home E']);
+    const first = await home();
+    const snippet = (h, name) => h.unanswered.items.find(i => i.name === name).snippet;
+    assert.equal(snippet(first, 'Home A'), 'Hallo Welt');
+    assert.equal([...snippet(first, 'Home B')].length, 161, 'only the beginning leaves the server');
+    assert.equal(snippet(first, 'Home C'), null);
+    assert.ok(first.unanswered.items.every(i => !('message' in i) && !('notes' in i)));
+    assert.equal((await home(manager)).unanswered.total, first.unanswered.total, 'free leads are shown to both roles');
+
+    assert.equal((await manager.post('nova', `/api/leads/${b}/notes`, { body: 'Erste Notiz' })).status, 204);
+    assert.equal((await manager.post('nova', `/api/leads/${c}/take`, {})).status, 204);
+    assert.equal((await manager.post('nova', `/api/leads/${d}/contacted`, {})).status, 204);
+    assert.equal((await put(manager, `/api/leads/${e}/next-contact`, { date: berlinDay() })).status, 204);
+    assert.deepEqual(await waiting(), ['Home A']);
+    await manager.post('nova', `/api/leads/${a}/notes`, { body: 'Alt', nextContactOn: berlinDay() });
+    await manager.post('nova', `/api/leads/${a}/notes`, { body: 'Neu' });
+    const due = (await home(admin, '?scope=all')).items;
+    assert.equal(due.find(i => i.name === 'Home A').snippet, 'Neu');
+    assert.equal(due.find(i => i.name === 'Home E').snippet, null);
+    assert.equal((await list(admin)).json.today, berlinDay());
+    for (const id of [a, b, c, d, e]) await del(admin, `/api/leads/${id}`);
+  });
+
   test('12.9 contact history: scheduled, moved, contacted, removed, closed; one action shares one time', async () => {
     const { id } = (await admin.post('nova', '/api/leads', { name: 'History Lead', phone: '+49 2' })).json;
     const events = async () => (await card(id)).contacts.map(c => [c.kind, c.previousOn, c.plannedOn, c.actor.name]).reverse();
@@ -260,6 +288,7 @@ describe('12.6 settings and returning to the lead after sign-in', () => {
     assert.equal((await b.enter('nova')).headers.location, '/', 'used once');
     assert.equal(await open(b, '/leads'), '/leads');
     assert.equal(await open(b, '/notifications'), '/notifications');
+    assert.equal(await open(b, '/settings'), '/settings');
     for (const bad of ['//evil.example', 'https://evil.example/leads', '/leads/../users', '/leads?x=1', '/leads/x', '/\\evil.example', '/api/auth/logout', path + '\n']) {
       assert.equal(await open(b, bad), '/', bad);
     }

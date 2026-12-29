@@ -3,13 +3,13 @@
 import { hostFor, type Hosting } from '@modulyn/contracts';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { CreateTenantResponse, InvitationSentResponse, ModuleKey, PlatformTenant, PlatformTenantModule } from '@modulyn/contracts';
-import { Button, Field, Notice } from '../../components/ui';
+import { Button, Field, Notice, PageTitle } from '../../components/ui';
 import { useI18n } from '../../i18n/client';
 import { ApiError, api, originOf, post } from '../auth/api';
 
 const STATUS_STYLE: Record<PlatformTenant['status'], string> = {
-  ACTIVE: 'bg-brand-soft text-brand',
-  SUSPENDED: 'bg-slate-100 text-slate-600',
+  ACTIVE: 'bg-ok-soft text-ok',
+  SUSPENDED: 'bg-line-soft text-[#43514e]',
 };
 
 function useErrorText() {
@@ -40,33 +40,33 @@ export function TenantsAdmin({ hosting }: { hosting: Hosting }) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('platform.companies')}</h1>
-        {!creating && <div className="w-56"><Button onClick={() => { setCreating(true); setCreated(null); setSelected(null); }}>{t('platform.newCompany')}</Button></div>}
+        <PageTitle>{t('platform.companies')}</PageTitle>
+        {!creating && <Button onClick={() => { setCreating(true); setCreated(null); setSelected(null); }}>{t('platform.newCompany')}</Button>}
       </div>
       {error && <div className="mb-4"><Notice>{error}</Notice></div>}
       {created && <CreatedNotice result={created} hosting={hosting} onClose={() => setCreated(null)} />}
       {creating && <CreateForm onCancel={() => setCreating(false)} onCreated={r => { setCreating(false); setCreated(r); reload(); }} />}
       {current && <TenantDetails tenant={current} hosting={hosting} onClose={() => setSelected(null)} onChanged={reload} />}
 
-      {!tenants ? <p className="text-sm text-slate-500">{t('common.loading')}</p> : tenants.length === 0 ? (
-        <p className="text-sm text-slate-600">{t('platform.noCompanies')}</p>
+      {!tenants ? <p className="text-sm text-muted">{t('common.loading')}</p> : tenants.length === 0 ? (
+        <p className="text-sm text-muted">{t('platform.noCompanies')}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto border-t-2 border-ink">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-line text-sm text-muted">
               <tr>
                 <th className="px-4 py-3">{t('platform.col.company')}</th><th className="px-4 py-3">{t('platform.col.subdomain')}</th>
                 <th className="px-4 py-3">{t('platform.col.status')}</th><th className="px-4 py-3">{t('platform.col.members')}</th><th className="px-4 py-3">{t('platform.col.created')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-soft">
               {tenants.map(x => (
-                <tr key={x.id} className="cursor-pointer hover:bg-slate-50" onClick={() => { setSelected(x.id); setCreating(false); }}>
-                  <td className="px-4 py-3"><p className="font-medium">{x.displayName}</p><p className="text-xs text-slate-500">{x.name}</p></td>
-                  <td className="px-4 py-3 font-mono text-xs">{hostFor(hosting, x.slug)}</td>
-                  <td className="px-4 py-3"><span className={`rounded px-2 py-0.5 text-xs ${STATUS_STYLE[x.status]}`}>{t(`platform.status.${x.status}` as const)}</span></td>
+                <tr key={x.id} className="cursor-pointer hover:bg-panel/60" onClick={() => { setSelected(x.id); setCreating(false); }}>
+                  <td className="px-4 py-3"><button type="button" className="min-h-8 text-left font-semibold">{x.displayName}</button><p className="text-sm text-muted">{x.name}</p></td>
+                  <td className="px-4 py-3 font-mono text-sm">{hostFor(hosting, x.slug)}</td>
+                  <td className="px-4 py-3"><span className={`rounded-md px-2.5 py-0.5 text-sm font-medium ${STATUS_STYLE[x.status]}`}>{t(`platform.status.${x.status}` as const)}</span></td>
                   <td className="px-4 py-3">{x.activeMembers}</td>
-                  <td className="px-4 py-3 text-slate-600">{date(x.createdAt)}</td>
+                  <td className="px-4 py-3 text-muted">{date(x.createdAt)}</td>
                 </tr>
               ))}
             </tbody>
@@ -79,7 +79,7 @@ export function TenantsAdmin({ hosting }: { hosting: Hosting }) {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="mb-8 rounded-xl bg-panel p-5">
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>
       {children}
     </div>
@@ -115,8 +115,8 @@ function CreateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: 
         <Field label={t('platform.adminEmail')} type="email" required maxLength={320} value={form.adminEmail} onChange={set('adminEmail')} />
         <Field label={t('platform.adminName')} required maxLength={200} value={form.adminName} onChange={set('adminName')} />
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <div className="w-48"><Button type="submit" disabled={busy}>{busy ? t('platform.creating') : t('platform.create')}</Button></div>
-          <div className="w-32"><Button type="button" variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button></div>
+          <Button type="submit" disabled={busy}>{busy ? t('platform.creating') : t('platform.create')}</Button>
+          <Button type="button" variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
         </div>
       </form>
     </Panel>
@@ -128,13 +128,13 @@ function CreatedNotice({ result, hosting, onClose }: { result: CreateTenantRespo
   const { t } = useI18n();
   return (
     <Panel title={t('platform.createdTitle', { name: result.tenant.displayName })}>
-      <p className="text-sm text-slate-700">{t('platform.address')} <span className="font-mono">{originOf(result.tenant.slug, hosting)}</span></p>
+      <p className="text-sm text-ink">{t('platform.address')} <span className="font-mono">{originOf(result.tenant.slug, hosting)}</span></p>
       <div className="mt-4">
         {result.invitationSent
           ? <Notice tone="info">{t('platform.inviteSent', { email: result.firstAdmin.email })}</Notice>
           : <Notice>{t('platform.inviteFailed', { email: result.firstAdmin.email })}</Notice>}
       </div>
-      <div className="mt-4 w-32"><Button onClick={onClose}>{t('common.done')}</Button></div>
+      <div className="mt-4"><Button onClick={onClose}>{t('common.done')}</Button></div>
     </Panel>
   );
 }
@@ -165,16 +165,16 @@ function TenantModules({ tenant }: { tenant: PlatformTenant }) {
   }
 
   return (
-    <div className="mt-6 border-t border-slate-200 pt-5">
+    <div className="mt-6 border-t border-line-strong pt-5">
       <p className="mb-3 text-sm font-medium">{t('platform.modules')}</p>
       {message && <div className="mb-3"><Notice tone={message.tone}>{message.text}</Notice></div>}
-      {!modules ? <p className="text-sm text-slate-500">{t('common.loading')}</p> : (
+      {!modules ? <p className="text-sm text-muted">{t('common.loading')}</p> : (
         <ul className="space-y-2">
           {modules.map(m => (
-            <li key={m.key} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 px-4 py-3">
-              <div><p className="font-medium">{moduleName(m.key)}</p><p className="text-xs text-slate-500">{t(`module.${m.key}.description` as const)}</p></div>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" role="switch" aria-label={t('platform.moduleAria', { module: moduleName(m.key) })} checked={m.enabled} disabled={busy} onChange={() => void toggle(m)} />
+            <li key={m.key} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-4 py-3">
+              <div><p className="font-medium">{moduleName(m.key)}</p><p className="text-sm text-muted">{t(`module.${m.key}.description` as const)}</p></div>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px]">
+                <input type="checkbox" role="switch" className="size-[22px] accent-brand" aria-label={t('platform.moduleAria', { module: moduleName(m.key) })} checked={m.enabled} disabled={busy} onChange={() => void toggle(m)} />
                 {t(m.enabled ? 'platform.moduleOnState' : 'platform.moduleOffState')}
               </label>
             </li>
@@ -209,12 +209,12 @@ function InviteAdmin({ tenant }: { tenant: PlatformTenant }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <form onSubmit={submit} className="mt-6 grid gap-4 border-t border-line-strong pt-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
       <p className="text-sm font-medium sm:col-span-3">{t('platform.inviteAdmin')}</p>
       {message && <div className="sm:col-span-3"><Notice tone={message.tone}>{message.text}</Notice></div>}
       <Field label={t('common.email')} type="email" required maxLength={320} value={email} onChange={e => setEmail(e.target.value)} />
       <Field label={t('common.name')} required maxLength={200} value={name} onChange={e => setName(e.target.value)} />
-      <div className="w-full sm:w-40"><Button type="submit" variant="secondary" disabled={busy || tenant.status !== 'ACTIVE'}>{t('members.invite')}</Button></div>
+      <Button type="submit" variant="secondary" disabled={busy || tenant.status !== 'ACTIVE'}>{t('members.invite')}</Button>
     </form>
   );
 }
@@ -253,13 +253,13 @@ function TenantDetails({ tenant, hosting, onClose, onChanged }: { tenant: Platfo
         {message && <div className="sm:col-span-2"><Notice tone={message.tone}>{message.text}</Notice></div>}
         <Field label={t('platform.legalName')} required maxLength={200} value={name} onChange={e => setName(e.target.value)} />
         <Field label={t('platform.displayName')} required maxLength={200} value={displayName} onChange={e => setDisplayName(e.target.value)} />
-        <p className="text-sm text-slate-600 sm:col-span-2">
+        <p className="text-sm text-muted sm:col-span-2">
           {t('platform.details', { subdomain: hostFor(hosting, tenant.slug), members: tenant.activeMembers, status: t(`platform.status.${tenant.status}` as const) })}
         </p>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <div className="w-40"><Button type="submit" disabled={busy}>{t('common.save')}</Button></div>
-          <div className="w-40"><Button type="button" variant="secondary" disabled={busy} onClick={toggleStatus}>{t(tenant.status === 'ACTIVE' ? 'common.disable' : 'common.enable')}</Button></div>
-          <div className="w-32"><Button type="button" variant="secondary" onClick={onClose}>{t('common.close')}</Button></div>
+          <Button type="submit" disabled={busy}>{t('common.save')}</Button>
+          <Button type="button" variant="secondary" disabled={busy} onClick={toggleStatus}>{t(tenant.status === 'ACTIVE' ? 'common.disable' : 'common.enable')}</Button>
+          <Button type="button" variant="secondary" onClick={onClose}>{t('common.close')}</Button>
         </div>
       </form>
       <TenantModules tenant={tenant} />

@@ -36,3 +36,16 @@ export function formatDate(locale: Locale, value: string | Date): string {
 export function formatDay(locale: Locale, value: string | Date): string {
   return new Date(value).toLocaleDateString(INTL[locale], { timeZone: 'UTC' });
 }
+
+/** «Вторник, 29 декабря» — заголовок главной (Phase 13). */
+export function formatDayLong(locale: Locale, value: string): string {
+  const text = new Date(value).toLocaleDateString(INTL[locale], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** «чт, 31 декабря» — дата следующего контакта; год — только если он не текущий (today — ГГГГ-ММ-ДД). */
+export function formatDayName(locale: Locale, value: string, today: string): string {
+  return new Date(value).toLocaleDateString(INTL[locale], {
+    weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC', ...(value.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
+  });
+}

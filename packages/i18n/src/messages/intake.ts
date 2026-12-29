@@ -2,7 +2,7 @@ import type { Entry } from '../entry.js';
 
 /** Раздел «Приём заявок» (Phase 8). */
 export const intake = {
-  'forms.title': { de: 'Anfragen von Websites', en: 'Leads from websites', ru: 'Приём заявок с сайтов' },
+  'forms.title': { de: 'Website-Anfragen', en: 'Website leads', ru: 'Приём с сайта' },
   'forms.new': { de: 'Neuer Eingangspunkt', en: 'New intake endpoint', ru: 'Новая точка приёма' },
   'forms.intro': {
     de: 'Ein Eingangspunkt ist die Adresse, an die eine Website Anfragen sendet. Jede Anfrage erscheint unter „Anfragen“ mit dem Status „Neu“. Die technische Anleitung zum Anbinden der Website erhalten Sie von Ihrem Ansprechpartner.',

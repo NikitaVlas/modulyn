@@ -168,6 +168,37 @@ describe('7.4 assignment', () => {
     assert.ok(rows.every(r => !JSON.stringify(r.metadata ?? {}).includes('@')));
   });
 
+  test('13.6 take (U7): any member takes a free lead; a taken one stays with its owner; one of two attempts wins; other companies get 404', async () => {
+    const take = (b, id, slug = 'nova') => b.post(slug, `/api/leads/${id}/take`, {});
+    const fresh = async name => (await admin.post('nova', '/api/leads', { name, phone: '+49 7' })).json.id;
+    const owned = async id => (await admin.get('nova', `/api/leads/${id}`)).json.assignee?.userId ?? null;
+    const adminId = users['admin@nova.example'].id;
+
+    const id = await fresh('Take One');
+    assert.equal((await take(manager, id)).status, 204);
+    assert.equal(await owned(id), MANAGER());
+    assert.equal((await take(manager, id)).status, 204, 'a repeated click is not an error');
+    const late = await take(admin, id);
+    assert.deepEqual([late.status, late.json.code], [409, 'LEAD_TAKEN']);
+    assert.match(late.json.message, /Shared Manager/);
+    assert.equal(await owned(id), MANAGER(), 'taking never moves a lead');
+    assert.equal((await manager.send('PUT', 'nova', `/api/leads/${id}/assignee`, { origin: 'http://nova.localhost:8080', json: { userId: null } })).status, 403, 'managers still do not assign or release');
+    const { rows } = await owner("SELECT action, actor_user_id, metadata FROM tenant_audit_logs WHERE entity_id = $1", [id], tenants.nova.id);
+    assert.deepEqual(rows, [{ action: 'lead.assigned', actor_user_id: MANAGER(), metadata: { assigneeUserId: MANAGER() } }]);
+
+    for (let i = 0; i < 5; i++) {
+      const raced = await fresh(`Take Race ${i}`);
+      const [a, m] = await Promise.all([take(admin, raced), take(manager, raced)]);
+      assert.deepEqual([a.status, m.status].sort(), [204, 409]);
+      assert.equal(await owned(raced), a.status === 204 ? adminId : MANAGER());
+    }
+
+    const bLeadId = (await list(bAdmin, '', 'company-b')).json.items.find(l => !l.assignee).id;
+    assert.equal((await take(manager, bLeadId)).status, 404, 'a lead of another company does not exist here');
+    assert.equal((await bAdmin.get('company-b', `/api/leads/${bLeadId}`)).json.assignee, null);
+    assert.equal((await take(manager, 'not-a-uuid')).status, 404);
+  });
+
   test('assignee list: active members of this company only', async () => {
     const r = await manager.get('nova', '/api/leads/assignees');
     assert.deepEqual(r.json.map(a => [a.name, a.role]), [['Nova Admin', 'TENANT_ADMIN'], ['Shared Manager', 'MANAGER']]);

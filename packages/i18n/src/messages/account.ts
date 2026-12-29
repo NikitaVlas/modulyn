@@ -62,6 +62,13 @@ export const account = {
     ru: 'Пароль изменён. Другие устройства вышли из системы.',
   },
   'password.failed': { de: 'Das Passwort konnte nicht geändert werden', en: 'The password could not be changed', ru: 'Не удалось изменить пароль' },
+  'password.note': {
+    de: 'Nach der Änderung werden Ihre anderen Geräte abgemeldet. Hier bleiben Sie angemeldet.',
+    en: 'Your other devices will be signed out after the change. You stay signed in here.',
+    ru: 'После смены пароля другие ваши устройства выйдут из системы. Здесь вы останетесь.',
+  },
+  'settings.profile': { de: 'Profil', en: 'Profile', ru: 'Профиль' },
+  'settings.loginEmail': { de: 'E-Mail für die Anmeldung', en: 'Sign-in email', ru: 'Email для входа' },
 
   'reset.title': { de: 'Passwort zurücksetzen', en: 'Reset your password', ru: 'Восстановление пароля' },
   'reset.sent': {
