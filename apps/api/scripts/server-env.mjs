@@ -37,6 +37,7 @@ const lines = [
   `JWT_SECRET_TENANT=${secret()}`, `JWT_SECRET_APP=${secret()}`, `JWT_SECRET_PLATFORM=${secret()}`, `PLATFORM_TOTP_KEY=${randomBytes(32).toString('hex')}`, '',
   '# Почта (E7) — TODO: ящик на домене клиента, например smtps://crm%40example.de:<пароль>@smtp.strato.de:465',
   'SMTP_URL=', 'MAIL_FROM=', '',
+  '# Часовой пояс компании (N10): «сегодня» и утреннее письмо в 8:00. Пусто — Europe/Berlin.', 'COMPANY_TIMEZONE=', '',
   '# Бренд (E4) — по желанию: название, цвет #RRGGBB, логотип (файл в папке brand/ → /brand/logo.svg)',
   'BRAND_NAME=', 'BRAND_COLOR=', 'BRAND_LOGO_URL=', '',
   '# Резервные копии (E9) — TODO: публичный ключ age и хранилище вне сервера (rclone).',

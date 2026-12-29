@@ -4,7 +4,7 @@
 Как проверять: прочитайте столбец **Deutsch** (и при желании **English**); исправления присылайте с ключом из первого столбца.
 Подстановки в фигурных скобках (`{name}`) — имена, числа, адреса; их не переводят.
 
-Всего фраз: 384.
+Всего фраз: 441.
 
 ## Общее, навигация, ошибки связи
 
@@ -47,6 +47,7 @@
 | `nav.leads` | Anfragen | Leads | Заявки |
 | `nav.intake` | Anfragen-Eingang | Lead intake | Приём заявок |
 | `nav.users` | Benutzer | Users | Пользователи |
+| `nav.notifications` | Benachrichtigungen | Notifications | Уведомления |
 | `nav.switchCompany` | Unternehmen wechseln | Switch company | Сменить компанию |
 | `nav.password` | Passwort | Password | Пароль |
 | `client.generic` | Die Anfrage an den Server ist fehlgeschlagen. Bitte versuchen Sie es erneut. | The request failed. Please try again. | Не удалось выполнить запрос. Попробуйте ещё раз. |
@@ -178,6 +179,7 @@
 | `leads.message` | Nachricht | Message | Сообщение |
 | `leads.messageOptional` | Nachricht (optional) | Message (optional) | Сообщение (необязательно) |
 | `leads.history` | Verlauf | History | История |
+| `leads.historyHint` | Alle Notizen, Kontakte und Statusänderungen, die neuesten zuerst. | All notes, contacts and status changes, newest first. | Все заметки, контакты и смены статуса, новые сверху. |
 | `leads.created` | Anfrage angelegt | Lead created | Заявка создана |
 | `leads.byWebsite` | über die Website | via the website | с сайта |
 | `leads.bySystem` | System | system | система |
@@ -188,13 +190,55 @@
 | `leads.assignedDone` | Zuständige Person zugewiesen | Assignee set | Ответственный назначен |
 | `leads.unassignedDone` | Zuweisung aufgehoben | Assignment removed | Назначение снято |
 | `leads.deleteTitle` | Anfrage löschen | Delete lead | Удалить заявку |
-| `leads.deleteText` | Zum Beispiel, wenn die Person die Löschung ihrer Daten verlangt. Die Anfrage und ihr Verlauf werden unwiderruflich gelöscht. | For example, when the person asks for their data to be deleted. The lead and its history are deleted permanently. | Например, по запросу человека об удалении его данных. Заявка и её история удаляются безвозвратно. |
+| `leads.deleteText` | Zum Beispiel, wenn die Person die Löschung ihrer Daten verlangt. Die Anfrage, ihre Notizen und ihr Verlauf werden unwiderruflich gelöscht. | For example, when the person asks for their data to be deleted. The lead, its notes and its history are deleted permanently. | Например, по запросу человека об удалении его данных. Заявка, её заметки и история удаляются безвозвратно. |
 | `leads.deleteConfirm` | Anfrage „{name}“ unwiderruflich löschen? Wiederherstellen lässt sie sich nur aus einer Datensicherung. | Permanently delete the lead “{name}”? It can only be restored from a database backup. | Удалить заявку «{name}» безвозвратно? Восстановить её можно будет только из резервной копии базы. |
 | `leads.deleteFailed` | Die Anfrage konnte nicht gelöscht werden | The lead could not be deleted | Не удалось удалить заявку |
 | `leads.deleted` | Anfrage gelöscht. | Lead deleted. | Заявка удалена. |
 | `leads.contactRequired` | Geben Sie eine E-Mail-Adresse oder Telefonnummer an | Enter an email address or phone number | Укажите email или телефон |
 | `leads.saveFailed` | Die Anfrage konnte nicht gespeichert werden | The lead could not be saved | Не удалось сохранить заявку |
 | `leads.create` | Anfrage anlegen | Create lead | Создать заявку |
+| `notes.title` | Kontakt und Notizen | Contact and notes | Контакт и заметки |
+| `notes.new` | Neue Notiz | New note | Новая заметка |
+| `notes.placeholder` | Zum Beispiel: angerufen, meldet sich am Donnerstag | For example: called, will get back on Thursday | Например: звонил, перезвонить в четверг |
+| `notes.hint` | Bitte keine Gesundheitsdaten eintragen. Die Person kann Auskunft über ihre Daten verlangen, auch über Notizen. | Please do not enter health information. The person can ask to see their data, including notes. | Не записывайте данные о здоровье. Человек может запросить свои данные, в том числе заметки. |
+| `notes.saved` | Im Verlauf unten gespeichert | Saved in the history below | Сохранено в истории ниже |
+| `notes.delete` | Löschen | Delete | Удалить |
+| `notes.deleteConfirm` | Diese Notiz unwiderruflich löschen? | Permanently delete this note? | Удалить эту заметку безвозвратно? |
+| `notes.deleted` | Notiz gelöscht | Note deleted | Заметка удалена |
+| `contact.next` | Nächster Kontakt | Next contact | Следующий контакт |
+| `contact.none` | Kein Datum festgelegt | No date set | Дата не назначена |
+| `contact.tomorrow` | Morgen | Tomorrow | Завтра |
+| `contact.in3days` | In 3 Tagen | In 3 days | Через 3 дня |
+| `contact.inWeek` | In einer Woche | In a week | Через неделю |
+| `contact.done` | Kontakt erfolgt | Contact made | Контакт состоялся |
+| `contact.doneHint` | „Kontakt erfolgt“ hält das Gespräch im Verlauf fest und schließt das geplante Datum ab. „Speichern“ sichert nur die Notiz und das neue Datum. | “Contact made” records the conversation in the history and closes the planned date. “Save” only stores the note and the new date. | «Контакт состоялся» записывает разговор в историю и закрывает назначенную дату. «Сохранить» записывает только заметку и новую дату. |
+| `contact.newDate` | Neues Datum (optional) | New date (optional) | Новая дата (по желанию) |
+| `contact.clear` | Datum entfernen | Remove date | Снять дату |
+| `contact.cleared` | Datum entfernt, siehe Verlauf unten | Date removed, see the history below | Дата снята, запись в истории ниже |
+| `event.done` | Kontakt erfolgt | Contact made | Контакт состоялся |
+| `event.donePlanned` | Kontakt erfolgt (geplant für {date}) | Contact made (planned for {date}) | Контакт состоялся (было назначено на {date}) |
+| `event.scheduled` | Nächster Kontakt am {date} | Next contact on {date} | Следующий контакт назначен на {date} |
+| `event.moved` | Nächster Kontakt verschoben: {from} → {date} | Next contact moved: {from} → {date} | Следующий контакт перенесён: {from} → {date} |
+| `event.canceled` | Datum {date} entfernt | Date {date} removed | Дата {date} снята |
+| `event.note` | Notiz | Note | Заметка |
+| `contact.closed` | Die Anfrage ist abgeschlossen, daher ist kein nächster Kontakt vorgesehen. | The lead is closed, so no next contact is planned. | Работа с заявкой завершена, следующий контакт не нужен. |
+| `contact.overdue` | Überfällig | Overdue | Просрочено |
+| `today.title` | Heute fällig | Due today | На сегодня |
+| `today.empty` | Für heute sind keine Kontakte geplant. | No contacts are planned for today. | На сегодня контактов не запланировано. |
+| `today.mine` | Meine und nicht zugewiesene | Mine and unassigned | Мои и без ответственного |
+| `today.all` | Alle | All | Все |
+| `today.scope` | Welche Anfragen anzeigen | Which leads to show | Какие заявки показывать |
+| `today.shown` | {shown} von {total} angezeigt | Showing {shown} of {total} | Показано {shown} из {total} |
+| `notify.title` | Benachrichtigungen | Notifications | Уведомления |
+| `notify.intro` | Welche E-Mails möchten Sie erhalten? Die Einstellung gilt nur für Sie. | Which emails would you like to receive? This setting applies only to you. | Какие письма вы хотите получать? Настройка действует только для вас. |
+| `notify.newLead` | Neue Anfrage über die Website | New lead from the website | Новая заявка с сайта |
+| `notify.newLeadHint` | Falls die Website bereits selbst E-Mails sendet, erhalten Sie zwei E-Mails pro Anfrage. | If the website already sends its own emails, you will receive two emails per lead. | Если сайт уже сам присылает письма, на одну заявку придёт два письма. |
+| `notify.assigned` | Mir wurde eine Anfrage zugewiesen | A lead was assigned to me | Мне назначили заявку |
+| `notify.assignedHint` | Nicht, wenn Sie sich die Anfrage selbst zuweisen. | Not when you assign the lead to yourself. | Не приходит, если вы назначили заявку себе сами. |
+| `notify.daily` | E-Mail am Morgen | Morning email | Утреннее письмо |
+| `notify.dailyHint` | Um 8 Uhr: heute fällige Kontakte und Anfragen, die länger als 24 Stunden unbeantwortet sind. Ohne Einträge kommt keine E-Mail. | At 8 am: contacts due today and leads unanswered for more than 24 hours. If there are none, no email is sent. | В 8:00: кому позвонить сегодня и заявки без ответа больше суток. Если таких нет, письмо не приходит. |
+| `notify.saved` | Gespeichert | Saved | Сохранено |
+| `notify.failed` | Die Einstellungen konnten nicht geladen werden | The settings could not be loaded | Не удалось загрузить настройки |
 | `members.title` | Benutzer | Users | Пользователи |
 | `members.invited` | Einladung an {email} gesendet | Invitation sent to {email} | Приглашение отправлено на {email} |
 | `members.inviteMailFailed` | Die Einladung wurde erstellt, aber die E-Mail konnte nicht gesendet werden. Verwenden Sie „Erneut senden“. | The invitation was created, but the email could not be sent. Use “Resend”. | Приглашение создано, но письмо отправить не удалось. Попробуйте «Отправить повторно». |
@@ -224,7 +268,7 @@
 |---|---|---|---|
 | `forms.title` | Anfragen von Websites | Leads from websites | Приём заявок с сайтов |
 | `forms.new` | Neuer Eingangspunkt | New intake endpoint | Новая точка приёма |
-| `forms.intro` | Ein Eingangspunkt ist die Adresse, an die eine Website Anfragen sendet. Jede Anfrage erscheint unter „Anfragen“ mit dem Status „Neu“. Die Anleitung für die Website-Entwicklung steht in der Modulyn-Dokumentation (docs/integrations/web-forms.md). | An intake endpoint is the address a website sends leads to. Each lead appears under “Leads” with the status “New”. Instructions for the website developer are in the Modulyn documentation (docs/integrations/web-forms.md). | Точка приёма — адрес, на который сайт отправляет заявки. Каждая заявка появляется в разделе «Заявки» со статусом «Новая». Инструкция для разработчика сайта — в документации Modulyn (docs/integrations/web-forms.md). |
+| `forms.intro` | Ein Eingangspunkt ist die Adresse, an die eine Website Anfragen sendet. Jede Anfrage erscheint unter „Anfragen“ mit dem Status „Neu“. Die technische Anleitung zum Anbinden der Website erhalten Sie von Ihrem Ansprechpartner. | An intake endpoint is the address a website sends leads to. Each lead appears under “Leads” with the status “New”. Technical instructions for connecting the website are available from your contact person. | Точка приёма — адрес, на который сайт отправляет заявки. Каждая заявка появляется в разделе «Заявки» со статусом «Новая». Техническую инструкцию по подключению сайта предоставит ваш контактный специалист. |
 | `forms.none` | Noch keine Eingangspunkte. | No intake endpoints yet. | Точек приёма пока нет. |
 | `forms.mode.SERVER` | Vom Website-Server | From the website server | С сервера сайта |
 | `forms.mode.BROWSER` | Aus dem Browser | From the browser | Из браузера |
@@ -263,7 +307,7 @@
 | `forms.col.result` | Ergebnis | Result | Результат |
 | `forms.openLead` | Anfrage | Lead | Заявка |
 | `forms.secretTitle` | Geheimschlüssel für „{name}“ – jetzt kopieren | Secret for “{name}” — copy it now | Секрет для «{name}» — скопируйте сейчас |
-| `forms.secretText` | Er wird nur einmal angezeigt. Modulyn speichert nur seinen Fingerabdruck: Wiederherstellen lässt er sich nicht, nur neu erzeugen. | It is shown only once. Modulyn stores only its fingerprint: it cannot be recovered, only replaced. | Он показывается один раз. В Modulyn хранится только его отпечаток: восстановить секрет нельзя, можно только выпустить новый. |
+| `forms.secretText` | Er wird nur einmal angezeigt. Gespeichert wird nur sein Fingerabdruck: Wiederherstellen lässt er sich nicht, nur neu erzeugen. | It is shown only once. Only its fingerprint is stored: it cannot be recovered, only replaced. | Он показывается один раз. Хранится только его отпечаток: восстановить секрет нельзя, можно только выпустить новый. |
 | `forms.secretSaved` | Ich habe den Geheimschlüssel gespeichert – ausblenden | I have saved the secret — hide | Я сохранил секрет — скрыть |
 | `forms.saved` | Änderungen gespeichert | Changes saved | Изменения сохранены |
 | `forms.created` | Eingangspunkt angelegt | Intake endpoint created | Точка приёма создана |
@@ -407,6 +451,19 @@
 | `err.slugImmutable` | Die Subdomain lässt sich nach dem Anlegen des Unternehmens nicht ändern | The subdomain cannot be changed after the company is created | Поддомен после создания компании не меняется |
 | `page.redirecting` | Weiterleitung zu {company}… | Redirecting to {company}… | Переход в {company}… |
 | `page.signInTitle` | Anmeldung | Sign in | Вход |
+| `err.noteRequired` | Bitte geben Sie einen Text ein | Please enter a text | Введите текст заметки |
+| `err.noteTooLong` | Die Notiz darf höchstens {max} Zeichen lang sein | The note can be at most {max} characters long | Заметка не длиннее {max} знаков |
+| `err.nextContactInvalid` | Wählen Sie ein Datum zwischen heute und in einem Jahr | Choose a date between today and one year from now | Выберите дату от сегодня до года вперёд |
+| `err.nextContactDone` | Die Anfrage ist abgeschlossen. Ändern Sie zuerst den Status, um einen nächsten Kontakt festzulegen. | The lead is closed. Change its status first to set a next contact. | Работа с заявкой завершена. Чтобы назначить контакт, сначала смените статус. |
+| `mail.newLeadTitle` | Neue Anfrage über die Website | New lead from the website | Новая заявка с сайта |
+| `mail.assignedTitle` | Ihnen wurde eine Anfrage zugewiesen | A lead has been assigned to you | Вам назначили заявку |
+| `mail.dailyTitle` | Ihre Anfragen für heute | Your leads for today | Ваши заявки на сегодня |
+| `mail.dailyDue` | Heute kontaktieren | Contact today | Связаться сегодня |
+| `mail.dailyUnanswered` | Seit über 24 Stunden unbeantwortet | Unanswered for more than 24 hours | Без ответа больше суток |
+| `mail.overdueSince` | überfällig seit {date} | overdue since {date} | просрочено с {date} |
+| `mail.moreLeads` | Weitere Anfragen: {count} | More leads: {count} | Ещё заявок: {count} |
+| `mail.openCrm` | CRM öffnen | Open the CRM | Открыть CRM |
+| `mail.settingsFooter` | Diese E-Mails können Sie hier ein- und ausschalten: | You can turn these emails on or off here: | Включить или выключить эти письма можно здесь: |
 | `mail.inviteTitle` | Einladung zu {company} | Invitation to {company} | Приглашение в {company} |
 | `mail.inviteBy` | {inviter} lädt Sie zu {company} ein. | {inviter} invites you to {company}. | {inviter} приглашает вас в {company}. |
 | `mail.inviteAnon` | Sie wurden zu {company} eingeladen. | You have been invited to {company}. | Вас приглашают в {company}. |
@@ -414,7 +471,7 @@
 | `mail.inviteButton` | Einladung annehmen | Accept invitation | Принять приглашение |
 | `mail.inviteFooter` | Wenn Sie diese E-Mail nicht erwartet haben, ignorieren Sie sie einfach. | If you were not expecting this email, simply ignore it. | Если вы не ждали этого письма, просто проигнорируйте его. |
 | `mail.resetTitle` | Passwort zurücksetzen | Reset your password | Восстановление пароля |
-| `mail.resetLine1` | Jemand hat eine Passwortänderung für Ihr Modulyn-Konto angefordert. | Someone requested a password change for your Modulyn account. | Кто-то запросил смену пароля для вашего аккаунта Modulyn. |
+| `mail.resetLine1` | Jemand hat eine Passwortänderung für Ihr Konto bei {brand} angefordert. | Someone requested a password change for your {brand} account. | Кто-то запросил смену пароля для вашего аккаунта {brand}. |
 | `mail.resetLine2` | Der Link ist 1 Stunde gültig und kann einmal verwendet werden. Nach der Änderung werden alle Ihre Sitzungen beendet. | The link is valid for 1 hour and can be used once. After the change, all your sessions will be ended. | Ссылка действует 1 час и подходит один раз. После смены пароля все ваши сеансы будут завершены. |
 | `mail.resetButton` | Neues Passwort festlegen | Set a new password | Задать новый пароль |
 | `mail.resetFooter` | Wenn Sie keine Passwortänderung angefordert haben, ignorieren Sie diese E-Mail – Ihr Passwort bleibt unverändert. | If you did not request a password change, ignore this email — your password stays the same. | Если вы не запрашивали смену пароля, проигнорируйте письмо — пароль останется прежним. |

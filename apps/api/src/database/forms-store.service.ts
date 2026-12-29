@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import type { FieldMapping, MappedLead } from '../forms/mapping.js';
 import { requireTenant } from '../tenancy/request-context.js';
+import { enqueueNewLead } from './notifications-store.service.js';
 import { TenantDb } from './tenant-db.service.js';
 
 /**
@@ -123,6 +124,7 @@ export class FormsStore {
         });
         await tx.leadStatusHistory.create({ data: { tenantId, leadId: created.id, previousStatus: null, newStatus: 'NEW', changedById: null } });
         await tx.formSubmission.create({ data: { tenantId, endpointId: endpoint.id, idempotencyKey: key, status: 'IMPORTED', leadId: created.id } });
+        await enqueueNewLead(tx, tenantId, created.id);
         await tx.formEndpoint.update({ where: { id: endpoint.id }, data: { lastUsedAt: new Date() } });
         return { status: 'imported' as const, leadId: created.id };
       });

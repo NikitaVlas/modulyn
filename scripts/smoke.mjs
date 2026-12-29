@@ -105,6 +105,10 @@ assert.equal(summary.status, 200, 'leads module summary');
 const leadList = await request('/api/leads?pageSize=25', 'nova.localhost' + port, { headers: { Cookie: novaCookies } });
 assert.equal(leadList.status, 200, 'leads list');
 assert.equal(JSON.parse(leadList.body).total, JSON.parse(summary.body).total, 'list and summary agree');
+// Phase 12: список «На сегодня».
+const today = await request('/api/leads/today', 'nova.localhost' + port, { headers: { Cookie: novaCookies } });
+assert.equal(today.status, 200, 'leads due today');
+assert.match(JSON.parse(today.body).today, /^\d{4}-\d{2}-\d{2}$/);
 // Phase 8: заявка ровно в формате сайта Nova (api/trial-crm.php) на локальную точку приёма из seed (SEED_INTAKE).
 // Ключ submissionId фиксирован: первый запуск создаёт заявку «Smoke Website», повторная отправка — всегда дубль.
 const intakePath = '/api/webhooks/forms/nova-local-trial-endpoint';
@@ -120,4 +124,4 @@ const found = await request('/api/leads?q=Smoke%20Website', 'nova.localhost' + p
 assert.equal(JSON.parse(found.body).total, 1, 'website lead visible in Nova');
 await request('/api/auth/logout', 'nova.localhost' + port, { method: 'POST', headers: { Origin: 'http://nova.localhost' + port, 'content-type': 'application/json', Cookie: novaCookies }, body: '{}' });
 assert.equal((await request('/api/auth/me', 'nova.localhost' + port, { headers: { Cookie: novaCookies } })).status, 401, 'logout revokes');
-console.log('PASS: page (+ frame protection headers), languages (de default, en by cookie), liveness, PostgreSQL readiness, security header, API 404, three local hostnames, tenant resolution (nova, company-b, unknown = suspended, admin), login → handoff → Nova session, session not valid on Company B, leads module (summary + list), website form intake (Nova request, duplicate, other company), logout');
+console.log('PASS: page (+ frame protection headers), languages (de default, en by cookie), liveness, PostgreSQL readiness, security header, API 404, three local hostnames, tenant resolution (nova, company-b, unknown = suspended, admin), login → handoff → Nova session, session not valid on Company B, leads module (summary + list + due today), website form intake (Nova request, duplicate, other company), logout');

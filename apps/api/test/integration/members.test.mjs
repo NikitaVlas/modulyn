@@ -248,6 +248,9 @@ describe('5.3 roles and access', () => {
     assert.equal([x, y].filter(r => r.status === 200).length, 1, `exactly one demotion wins: ${x.status}/${y.status}`);
     const { rows } = await owner("SELECT count(*)::int AS n FROM memberships WHERE role = 'TENANT_ADMIN' AND is_active", [], tenants['company-b'].id);
     assert.ok(rows[0].n >= 1);
+    // Кто победил в гонке — случайно; следующие тесты ждут исходных ролей.
+    await owner("UPDATE memberships SET role = 'TENANT_ADMIN' WHERE user_id = $1", [users['admin@company-b.example'].id], tenants['company-b'].id);
+    await owner("UPDATE memberships SET role = 'MANAGER' WHERE user_id = $1", [managerId], tenants['company-b'].id);
   });
 
   test('unknown member, bad payload', async () => {

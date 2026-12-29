@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_NAMES, LOCALES, formatDate, formatDateTime, translate,
+  DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_NAMES, LOCALES, formatDate, formatDateTime, formatDay, translate,
   type Locale, type MessageKey, type Params,
 } from '@modulyn/i18n';
 
@@ -31,6 +31,8 @@ interface I18n {
   t: (key: MessageKey, params?: Params) => string;
   dateTime: (value: string | Date) => string;
   date: (value: string | Date) => string;
+  /** Дата без времени (ГГГГ-ММ-ДД), Phase 12. */
+  day: (value: string) => string;
   /** Сменить язык: cookie и страница — всегда; persist — ещё и в аккаунте (для вошедшего человека). */
   setLocale: (locale: Locale, options?: { persist?: boolean }) => void;
 }
@@ -60,6 +62,7 @@ export function I18nProvider({ initial, children }: { initial: Locale; children:
     t: (key, params) => translate(locale, key, params),
     dateTime: v => formatDateTime(locale, v),
     date: v => formatDate(locale, v),
+    day: v => formatDay(locale, v),
     setLocale,
   }), [locale, setLocale]);
 

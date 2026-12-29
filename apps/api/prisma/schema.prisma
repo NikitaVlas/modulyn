@@ -55,6 +55,24 @@ enum FormSubmissionStatus {
   REJECTED
 }
 
+/// Phase 12: письма сотрудникам (N5–N8).
+enum MailKind {
+  NEW_LEAD
+  ASSIGNED
+  DAILY
+
+  @@map("mail_kind")
+}
+
+enum MailStatus {
+  PENDING
+  SENT
+  SKIPPED
+  FAILED
+
+  @@map("mail_status")
+}
+
 enum LeadSource {
   WEB_FORM
   MANUAL
@@ -82,6 +100,9 @@ model Tenant {
   invitations       Invitation[]
   formEndpoints     FormEndpoint[]
   formSubmissions   FormSubmission[]
+  leadNotes         LeadNote[]
+  leadContactEvents LeadContactEvent[]
+  mailNotifications MailNotification[]
 
   @@map("tenants")
 }
@@ -285,21 +306,28 @@ model Module {
 
 /// Участие пользователя в компании. Цель составных FK (tenant_id, user_id).
 model Membership {
-  id        String         @id @default(uuid(7)) @db.Uuid
-  tenantId  String         @map("tenant_id") @db.Uuid
-  userId    String         @map("user_id") @db.Uuid
-  role      MembershipRole
-  isActive  Boolean        @default(true) @map("is_active")
-  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String         @id @default(uuid(7)) @db.Uuid
+  tenantId       String         @map("tenant_id") @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  role           MembershipRole
+  isActive       Boolean        @default(true) @map("is_active")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Phase 12: личные переключатели писем. О новой заявке — по умолчанию выключено (N5).
+  notifyNewLead  Boolean        @default(false) @map("notify_new_lead")
+  notifyAssigned Boolean        @default(true) @map("notify_assigned")
+  notifyDaily    Boolean        @default(true) @map("notify_daily")
 
-  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  user          User                @relation(fields: [userId], references: [id], onDelete: Restrict)
-  assignedLeads Lead[]              @relation("LeadAssignee")
-  statusChanges LeadStatusHistory[]
-  auditLogs     TenantAuditLog[]
-  sessions      TenantSession[]
-  invitations   Invitation[]
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user              User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  assignedLeads     Lead[]              @relation("LeadAssignee")
+  statusChanges     LeadStatusHistory[]
+  auditLogs         TenantAuditLog[]
+  sessions          TenantSession[]
+  invitations       Invitation[]
+  leadNotes         LeadNote[]
+  leadContactEvents LeadContactEvent[]
+  mailNotifications MailNotification[]
 
   @@unique([tenantId, userId])
   @@index([userId])
@@ -370,27 +398,33 @@ model TenantSession {
 }
 
 model Lead {
-  id           String     @id @default(uuid(7)) @db.Uuid
-  tenantId     String     @map("tenant_id") @db.Uuid
-  name         String     @db.VarChar(200)
-  email        String?    @db.VarChar(320)
-  phone        String?    @db.VarChar(50)
-  message      String?
-  source       LeadSource
-  sourceDetail String?    @map("source_detail") @db.VarChar(100)
-  status       LeadStatus @default(NEW)
-  assignedToId String?    @map("assigned_to_id") @db.Uuid
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  name          String     @db.VarChar(200)
+  email         String?    @db.VarChar(320)
+  phone         String?    @db.VarChar(50)
+  message       String?
+  source        LeadSource
+  sourceDetail  String?    @map("source_detail") @db.VarChar(100)
+  status        LeadStatus @default(NEW)
+  assignedToId  String?    @map("assigned_to_id") @db.Uuid
+  /// Phase 12 (N3): дата следующего контакта, без времени; снимается при статусах CONVERTED и CLOSED.
+  nextContactOn DateTime?  @map("next_contact_on") @db.Date
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   // Назначение снимается записью assignedToId = null, не disconnect (иначе Prisma обнулит и tenantId).
-  assignee        Membership?         @relation("LeadAssignee", fields: [tenantId, assignedToId], references: [tenantId, userId], onDelete: Restrict)
-  statusHistory   LeadStatusHistory[]
-  formSubmissions FormSubmission[]
+  assignee          Membership?         @relation("LeadAssignee", fields: [tenantId, assignedToId], references: [tenantId, userId], onDelete: Restrict)
+  statusHistory     LeadStatusHistory[]
+  formSubmissions   FormSubmission[]
+  notes             LeadNote[]
+  contactEvents     LeadContactEvent[]
+  mailNotifications MailNotification[]
 
   @@unique([tenantId, id])
   @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, nextContactOn])
   @@index([tenantId, status, createdAt(sort: Desc)])
   @@index([tenantId, assignedToId])
   @@map("leads")
@@ -411,6 +445,76 @@ model LeadStatusHistory {
 
   @@index([tenantId, leadId, createdAt])
   @@map("lead_status_history")
+}
+
+enum LeadContactKind {
+  SCHEDULED
+  DONE
+  CANCELED
+
+  @@map("lead_contact_kind")
+}
+
+/// Phase 12 (12.9): история контактов. Только добавление; удаляется вместе с заявкой.
+model LeadContactEvent {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  tenantId   String          @map("tenant_id") @db.Uuid
+  leadId     String          @map("lead_id") @db.Uuid
+  actorId    String          @map("actor_id") @db.Uuid
+  kind       LeadContactKind
+  /// SCHEDULED — новая дата; DONE и CANCELED — дата, которая была назначена.
+  plannedOn  DateTime?       @map("planned_on") @db.Date
+  /// Только SCHEDULED при переносе: прежняя дата.
+  previousOn DateTime?       @map("previous_on") @db.Date
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  lead   Lead       @relation(fields: [tenantId, leadId], references: [tenantId, id], onDelete: Cascade)
+  actor  Membership @relation(fields: [tenantId, actorId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@index([tenantId, leadId, createdAt])
+  @@map("lead_contact_events")
+}
+
+/// Заметка к заявке (Phase 12, N1, N2): не переписывается, удаляется автором или администратором; вместе с заявкой — каскадом.
+model LeadNote {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  leadId    String   @map("lead_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  lead   Lead       @relation(fields: [tenantId, leadId], references: [tenantId, id], onDelete: Cascade)
+  author Membership @relation(fields: [tenantId, authorId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@index([tenantId, leadId, createdAt])
+  @@map("lead_notes")
+}
+
+/// Очередь писем сотрудникам (Phase 12). Только идентификаторы: имена и адреса читаются в момент отправки.
+model MailNotification {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  userId        String     @map("user_id") @db.Uuid
+  kind          MailKind
+  leadId        String?    @map("lead_id") @db.Uuid
+  /// Только DAILY: день утреннего письма по времени компании; уникален для человека.
+  digestDate    DateTime?  @map("digest_date") @db.Date
+  status        MailStatus @default(PENDING)
+  attempts      Int        @default(0)
+  nextAttemptAt DateTime   @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  finishedAt    DateTime?  @map("finished_at") @db.Timestamptz(3)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  recipient Membership @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
+  lead      Lead?      @relation(fields: [tenantId, leadId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, digestDate])
+  @@index([tenantId, status, nextAttemptAt])
+  @@map("mail_notifications")
 }
 
 /// Точка приёма заявок с сайта компании (Phase 8, D11, W1–W4). Не зависит от технологии и хостинга сайта.

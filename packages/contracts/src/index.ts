@@ -132,6 +132,8 @@ export interface LeadListItem {
   id: string; name: string; email: string | null; phone: string | null;
   source: LeadSource; sourceDetail: string | null; status: LeadStatus;
   assignee: PersonRef | null; createdAt: string;
+  /** Phase 12: дата следующего контакта, ГГГГ-ММ-ДД. */
+  nextContactOn: string | null;
 }
 
 /** GET /api/leads — страница списка (L2). */
@@ -140,7 +142,31 @@ export interface LeadListResponse { items: LeadListItem[]; total: number; page: 
 export interface LeadHistoryEntry { id: string; previousStatus: LeadStatus | null; newStatus: LeadStatus; changedBy: PersonRef | null; createdAt: string }
 
 /** GET /api/leads/:id — карточка с историей статусов. */
-export interface LeadDetail extends LeadListItem { message: string | null; updatedAt: string; history: LeadHistoryEntry[] }
+export interface LeadDetail extends LeadListItem {
+  message: string | null; updatedAt: string; history: LeadHistoryEntry[]; notes: LeadNote[]; contacts: LeadContactEvent[];
+  /** Сегодня по времени компании, ГГГГ-ММ-ДД: от него считаются даты следующего контакта. */
+  today: string;
+}
+
+// ───────────── Phase 12: заметки, напоминания, письма ─────────────
+
+/** canDelete — автор или администратор компании (сервер проверяет сам). */
+export interface LeadNote { id: string; body: string; author: PersonRef; createdAt: string; canDelete: boolean }
+/** POST /api/leads/:id/notes — nextContactOn: нет поля — не менять, null — снять. */
+export interface AddLeadNoteRequest { body: string; nextContactOn?: string | null }
+/**
+ * История контактов. SCHEDULED — назначена дата plannedOn (previousOn — перенос с этой даты); DONE — связались,
+ * plannedOn — какая дата была назначена; CANCELED — дата plannedOn снята без разговора.
+ */
+export interface LeadContactEvent { id: string; kind: 'SCHEDULED' | 'DONE' | 'CANCELED'; plannedOn: string | null; previousOn: string | null; actor: PersonRef; createdAt: string }
+/** POST /api/leads/:id/contacted — «связались»: закрывает назначенную дату; заметка и следующая дата по желанию. */
+export interface LeadContactedRequest { body?: string; nextContactOn?: string }
+/** PUT /api/leads/:id/next-contact */
+export interface SetNextContactRequest { date: string | null }
+/** GET /api/leads/today — сегодняшние и просроченные. */
+export interface LeadsTodayResponse { today: string; scope: 'mine' | 'all'; items: LeadListItem[]; total: number }
+/** GET, PUT /api/notifications/settings — свои переключатели писем. */
+export interface NotificationSettings { newLead: boolean; assigned: boolean; daily: boolean }
 
 /** POST /api/leads — ручная заявка (L4): имя и хотя бы один контакт. */
 export interface CreateLeadRequest { name: string; email?: string; phone?: string; message?: string }

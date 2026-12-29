@@ -242,6 +242,27 @@ export const server = {
   'page.signInTitle': { de: 'Anmeldung', en: 'Sign in', ru: 'Вход' },
 
   // ───── Письма ─────
+  'err.noteRequired': { de: 'Bitte geben Sie einen Text ein', en: 'Please enter a text', ru: 'Введите текст заметки' },
+  'err.noteTooLong': { de: 'Die Notiz darf höchstens {max} Zeichen lang sein', en: 'The note can be at most {max} characters long', ru: 'Заметка не длиннее {max} знаков' },
+  'err.nextContactInvalid': {
+    de: 'Wählen Sie ein Datum zwischen heute und in einem Jahr',
+    en: 'Choose a date between today and one year from now',
+    ru: 'Выберите дату от сегодня до года вперёд',
+  },
+  'err.nextContactDone': {
+    de: 'Die Anfrage ist abgeschlossen. Ändern Sie zuerst den Status, um einen nächsten Kontakt festzulegen.',
+    en: 'The lead is closed. Change its status first to set a next contact.',
+    ru: 'Работа с заявкой завершена. Чтобы назначить контакт, сначала смените статус.',
+  },
+  'mail.newLeadTitle': { de: 'Neue Anfrage über die Website', en: 'New lead from the website', ru: 'Новая заявка с сайта' },
+  'mail.assignedTitle': { de: 'Ihnen wurde eine Anfrage zugewiesen', en: 'A lead has been assigned to you', ru: 'Вам назначили заявку' },
+  'mail.dailyTitle': { de: 'Ihre Anfragen für heute', en: 'Your leads for today', ru: 'Ваши заявки на сегодня' },
+  'mail.dailyDue': { de: 'Heute kontaktieren', en: 'Contact today', ru: 'Связаться сегодня' },
+  'mail.dailyUnanswered': { de: 'Seit über 24 Stunden unbeantwortet', en: 'Unanswered for more than 24 hours', ru: 'Без ответа больше суток' },
+  'mail.overdueSince': { de: 'überfällig seit {date}', en: 'overdue since {date}', ru: 'просрочено с {date}' },
+  'mail.moreLeads': { de: 'Weitere Anfragen: {count}', en: 'More leads: {count}', ru: 'Ещё заявок: {count}' },
+  'mail.openCrm': { de: 'CRM öffnen', en: 'Open the CRM', ru: 'Открыть CRM' },
+  'mail.settingsFooter': { de: 'Diese E-Mails können Sie hier ein- und ausschalten:', en: 'You can turn these emails on or off here:', ru: 'Включить или выключить эти письма можно здесь:' },
   'mail.inviteTitle': { de: 'Einladung zu {company}', en: 'Invitation to {company}', ru: 'Приглашение в {company}' },
   'mail.inviteBy': { de: '{inviter} lädt Sie zu {company} ein.', en: '{inviter} invites you to {company}.', ru: '{inviter} приглашает вас в {company}.' },
   'mail.inviteAnon': { de: 'Sie wurden zu {company} eingeladen.', en: 'You have been invited to {company}.', ru: 'Вас приглашают в {company}.' },

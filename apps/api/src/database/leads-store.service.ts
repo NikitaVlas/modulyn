@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { requireTenant, type TenantRole } from '../tenancy/request-context.js';
-import { TenantDb } from './tenant-db.service.js';
+import { leadsInScope } from './leads-scope.js';
+import { enqueueAssigned } from './notifications-store.service.js';
+import { TenantDb, type TenantTx } from './tenant-db.service.js';
 
 export const LEAD_STATUSES = ['NEW', 'IN_PROGRESS', 'CONTACTED', 'CONVERTED', 'CLOSED'] as const;
 export type LeadStatusKey = (typeof LEAD_STATUSES)[number];
+/** Работа с заявкой закончена: дата следующего контакта снимается и не ставится (Phase 12, N3). */
+const DONE: LeadStatusKey[] = ['CONVERTED', 'CLOSED'];
 
 export interface LeadFilters {
   statuses: LeadStatusKey[];
@@ -19,11 +23,16 @@ export interface LeadFilters {
 export interface PersonRow { userId: string; name: string }
 export interface LeadRow {
   id: string; name: string; email: string | null; phone: string | null; source: 'WEB_FORM' | 'MANUAL';
-  sourceDetail: string | null; status: LeadStatusKey; assignee: PersonRow | null; createdAt: Date;
+  sourceDetail: string | null; status: LeadStatusKey; assignee: PersonRow | null; createdAt: Date; nextContactOn: Date | null;
 }
+export interface LeadNoteRow { id: string; body: string; author: PersonRow; createdAt: Date }
+export type LeadContactKind = 'SCHEDULED' | 'DONE' | 'CANCELED';
+export interface LeadContactRow { id: string; kind: LeadContactKind; plannedOn: Date | null; previousOn: Date | null; actor: PersonRow; createdAt: Date }
 export interface LeadDetailRow extends LeadRow {
   message: string | null; updatedAt: Date;
   history: { id: string; previousStatus: LeadStatusKey | null; newStatus: LeadStatusKey; changedBy: PersonRow | null; createdAt: Date }[];
+  notes: LeadNoteRow[];
+  contacts: LeadContactRow[];
 }
 
 export class LeadConflictError extends Error {
@@ -31,7 +40,7 @@ export class LeadConflictError extends Error {
 }
 
 const LIST_SELECT = {
-  id: true, name: true, email: true, phone: true, source: true, sourceDetail: true, status: true, createdAt: true,
+  id: true, name: true, email: true, phone: true, source: true, sourceDetail: true, status: true, createdAt: true, nextContactOn: true,
   assignedToId: true, assignee: { select: { user: { select: { name: true } } } },
 } as const;
 
@@ -40,7 +49,7 @@ type ListRow = Prisma.LeadGetPayload<{ select: typeof LIST_SELECT }>;
 function toRow(l: ListRow): LeadRow {
   return {
     id: l.id, name: l.name, email: l.email, phone: l.phone, source: l.source, sourceDetail: l.sourceDetail, status: l.status,
-    assignee: l.assignedToId && l.assignee ? { userId: l.assignedToId, name: l.assignee.user.name } : null, createdAt: l.createdAt,
+    assignee: l.assignedToId && l.assignee ? { userId: l.assignedToId, name: l.assignee.user.name } : null, createdAt: l.createdAt, nextContactOn: l.nextContactOn,
   };
 }
 
@@ -85,13 +94,30 @@ export class LeadsStore {
     });
   }
 
-  /** Карточка с историей статусов (7.2). null — нет такой заявки в этой компании. */
+  /** «На сегодня» (Phase 12, N4): дата контакта сегодня или раньше; просроченные — первыми. */
+  async due(today: Date, onlyFor: string | null, take: number): Promise<{ items: LeadRow[]; total: number }> {
+    const where: Prisma.LeadWhereInput = { nextContactOn: { lte: today }, ...(onlyFor ? leadsInScope(onlyFor) : {}) };
+    return this.tenantDb.run(async tx => ({
+      items: (await tx.lead.findMany({ where, select: LIST_SELECT, orderBy: [{ nextContactOn: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }], take })).map(toRow),
+      total: await tx.lead.count({ where }),
+    }));
+  }
+
+  /** Карточка: статусы, заметки и контакты; одну ленту из них собирает интерфейс (7.2, 12.9). null — нет такой заявки в этой компании. */
   async get(id: string): Promise<LeadDetailRow | null> {
     return this.tenantDb.run(async tx => {
       const lead = await tx.lead.findUnique({
         where: { id },
         select: {
           ...LIST_SELECT, message: true, updatedAt: true,
+          notes: {
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            select: { id: true, body: true, createdAt: true, authorId: true, author: { select: { user: { select: { name: true } } } } },
+          },
+          contactEvents: {
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            select: { id: true, kind: true, plannedOn: true, previousOn: true, createdAt: true, actorId: true, actor: { select: { user: { select: { name: true } } } } },
+          },
           statusHistory: {
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
             select: { id: true, previousStatus: true, newStatus: true, createdAt: true, changedById: true, changedBy: { select: { user: { select: { name: true } } } } },
@@ -101,6 +127,10 @@ export class LeadsStore {
       if (!lead) return null;
       return {
         ...toRow(lead), message: lead.message, updatedAt: lead.updatedAt,
+        notes: lead.notes.map(n => ({ id: n.id, body: n.body, createdAt: n.createdAt, author: { userId: n.authorId, name: n.author.user.name } })),
+        contacts: lead.contactEvents.map(c => ({
+          id: c.id, kind: c.kind, plannedOn: c.plannedOn, previousOn: c.previousOn, createdAt: c.createdAt, actor: { userId: c.actorId, name: c.actor.user.name },
+        })),
         history: lead.statusHistory.map(h => ({
           id: h.id, previousStatus: h.previousStatus, newStatus: h.newStatus, createdAt: h.createdAt,
           changedBy: h.changedById && h.changedBy ? { userId: h.changedById, name: h.changedBy.user.name } : null,
@@ -125,14 +155,19 @@ export class LeadsStore {
    */
   async changeStatus(id: string, from: LeadStatusKey, to: LeadStatusKey, actorUserId: string): Promise<'ok' | 'not-found'> {
     return this.tenantDb.run(async tx => {
-      const updated = await tx.lead.updateManyAndReturn({ where: { id, status: from }, data: { status: to }, select: { tenantId: true } });
+      const before = await this.lock(tx, id);
+      const updated = await tx.lead.updateManyAndReturn({ where: { id, status: from }, data: { status: to, ...(DONE.includes(to) ? { nextContactOn: null } : {}) }, select: { tenantId: true } });
       const row = updated[0];
       if (!row) {
         const current = await tx.lead.findUnique({ where: { id }, select: { status: true } });
         if (!current) return 'not-found';
         throw new LeadConflictError(current.status);
       }
-      await tx.leadStatusHistory.create({ data: { tenantId: row.tenantId, leadId: id, previousStatus: from, newStatus: to, changedById: actorUserId } });
+      const createdAt = new Date();
+      await tx.leadStatusHistory.create({ data: { tenantId: row.tenantId, leadId: id, previousStatus: from, newStatus: to, changedById: actorUserId, createdAt } });
+      if (DONE.includes(to) && before?.nextContactOn) {
+        await tx.leadContactEvent.create({ data: { tenantId: row.tenantId, leadId: id, actorId: actorUserId, kind: 'CANCELED', plannedOn: before.nextContactOn, createdAt } });
+      }
       return 'ok';
     });
   }
@@ -144,11 +179,62 @@ export class LeadsStore {
   async assign(id: string, userId: string | null, actorUserId: string): Promise<'ok' | 'not-found' | 'bad-assignee'> {
     return this.tenantDb.run(async tx => {
       if (userId && (await tx.membership.count({ where: { userId, isActive: true } })) === 0) return 'bad-assignee';
+      const before = await tx.lead.findUnique({ where: { id }, select: { assignedToId: true } });
       const updated = await tx.lead.updateManyAndReturn({ where: { id }, data: { assignedToId: userId }, select: { tenantId: true } });
       const row = updated[0];
       if (!row) return 'not-found';
       await tx.tenantAuditLog.create({
         data: { tenantId: row.tenantId, actorUserId, action: userId ? 'lead.assigned' : 'lead.unassigned', entityType: 'lead', entityId: id, ...(userId ? { metadata: { assigneeUserId: userId } } : {}) },
+      });
+      // Phase 12 (N6): письмо новому ответственному; себе самому и при повторном назначении того же человека — нет.
+      if (userId && userId !== actorUserId && userId !== before?.assignedToId) await enqueueAssigned(tx, row.tenantId, id, userId);
+      return 'ok';
+    });
+  }
+
+  /**
+   * Запись о работе с заявкой: заметка, «связались» и дата следующего контакта — всё или ничего (Phase 12, N1, N3, 12.9).
+   * nextContactOn: undefined — не менять, null — снять. contacted закрывает прежнюю дату, поэтому без новой даты она снимается.
+   * Общее время у записей одного действия: по нему и автору интерфейс показывает их одной строкой истории.
+   */
+  async record(id: string, entry: { body?: string; contacted?: boolean; nextContactOn?: Date | null | undefined }, actorUserId: string): Promise<'ok' | 'not-found' | 'done'> {
+    const { tenantId } = requireTenant();
+    return this.tenantDb.run(async tx => {
+      const lead = await this.lock(tx, id);
+      if (!lead) return 'not-found';
+      if (entry.nextContactOn && DONE.includes(lead.status)) return 'done';
+      const base = { tenantId, leadId: id, createdAt: new Date() };
+      const old = lead.nextContactOn;
+      const next = entry.nextContactOn === undefined ? (entry.contacted ? null : old) : entry.nextContactOn;
+      const changed = next?.getTime() !== old?.getTime();
+      if (entry.body !== undefined) await tx.leadNote.create({ data: { ...base, authorId: actorUserId, body: entry.body } });
+      if (entry.contacted) await tx.leadContactEvent.create({ data: { ...base, actorId: actorUserId, kind: 'DONE', plannedOn: old } });
+      if (next && (changed || entry.contacted)) {
+        await tx.leadContactEvent.create({ data: { ...base, actorId: actorUserId, kind: 'SCHEDULED', plannedOn: next, previousOn: entry.contacted ? null : old } });
+      } else if (!next && old && !entry.contacted) {
+        await tx.leadContactEvent.create({ data: { ...base, actorId: actorUserId, kind: 'CANCELED', plannedOn: old } });
+      }
+      if (changed) await tx.lead.update({ where: { id }, data: { nextContactOn: next } });
+      return 'ok';
+    });
+  }
+
+  /** Блокировка строки до конца транзакции: из двух одновременных изменений даты каждое видит результат предыдущего. */
+  private async lock(tx: TenantTx, id: string): Promise<{ status: LeadStatusKey; nextContactOn: Date | null } | null> {
+    await tx.$queryRaw`SELECT 1 FROM leads WHERE id = ${id}::uuid FOR UPDATE`;
+    return tx.lead.findUnique({ where: { id }, select: { status: true, nextContactOn: true } });
+  }
+
+  /** Удаление заметки (N2): автор — свою, администратор — любую. В аудите — без текста. */
+  async removeNote(leadId: string, noteId: string, actor: { userId: string; role: TenantRole }): Promise<'ok' | 'not-found' | 'forbidden'> {
+    return this.tenantDb.run(async tx => {
+      const note = await tx.leadNote.findFirst({ where: { id: noteId, leadId }, select: { tenantId: true, authorId: true } });
+      if (!note) return 'not-found';
+      if (note.authorId !== actor.userId && actor.role !== 'TENANT_ADMIN') return 'forbidden';
+      const { count } = await tx.leadNote.deleteMany({ where: { id: noteId } });
+      if (count === 0) return 'not-found';
+      await tx.tenantAuditLog.create({
+        data: { tenantId: note.tenantId, actorUserId: actor.userId, action: 'lead.note_deleted', entityType: 'lead', entityId: leadId, metadata: { authorUserId: note.authorId } },
       });
       return 'ok';
     });
@@ -156,7 +242,7 @@ export class LeadsStore {
 
   /**
    * Удаление заявки по запросу человека (Phase 9, F6). Одной транзакцией: ссылка в журнале приёма обнуляется,
-   * заявка удаляется, история — вместе с ней (каскад). В аудите — только id и источник, без имени и контактов: удалённые данные
+   * заявка удаляется, история, заметки и письма в очереди — вместе с ней (каскад). В аудите — только id и источник, без имени и контактов: удалённые данные
    * не должны сохраниться в другом месте. Чужая и несуществующая заявка — not-found (RLS).
    */
   async remove(id: string, actorUserId: string): Promise<'ok' | 'not-found'> {

@@ -7,11 +7,13 @@ import type { LeadAssignee, LeadDetail, LeadStatus, TenantRole } from '@modulyn/
 import { Button, Notice } from '../../components/ui';
 import { useI18n } from '../../i18n/client';
 import { ApiError, api, post } from '../auth/api';
+import { LeadHistory } from './LeadHistory';
+import { LeadNotes } from './LeadNotes';
 import { StatusBadge, sourceLabel } from './LeadsList';
 import { LEAD_STATUSES } from './LeadsSummary';
 
 /**
- * Карточка заявки (7.6): данные, смена статуса (обе роли), назначение (только администратор), история статусов.
+ * Карточка заявки (7.6): данные, смена статуса (обе роли), назначение (только администратор), единая история (12.9).
  * При конфликте (заявку уже изменили, L3) карточка перезагружается и показывает актуальный статус.
  */
 export function LeadCard({ id, role }: { id: string; role: TenantRole }) {
@@ -76,20 +78,8 @@ export function LeadCard({ id, role }: { id: string; role: TenantRole }) {
           <div><dt className="text-slate-500">{t('common.phone')}</dt><dd className="mt-1">{lead.phone ? <a href={`tel:${lead.phone.replace(/\s/g, '')}`} className="text-brand hover:underline">{lead.phone}</a> : '—'}</dd></div>
           <div className="sm:col-span-2"><dt className="text-slate-500">{t('leads.message')}</dt><dd className="mt-1 whitespace-pre-wrap">{lead.message ?? '—'}</dd></div>
         </dl>
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">{t('leads.history')}</h2>
-          <ol className="space-y-2 text-sm">
-            {[...lead.history].reverse().map(h => (
-              <li key={h.id} className="rounded-md border border-slate-200 bg-white px-4 py-3">
-                <span className="text-slate-500">{dateTime(h.createdAt)}</span>{' · '}
-                {h.previousStatus
-                  ? <>{t(`leadStatus.${h.previousStatus}` as const)} → <b>{t(`leadStatus.${h.newStatus}` as const)}</b></>
-                  : <>{t('leads.created')}</>}
-                {' · '}<span className="text-slate-600">{h.changedBy?.name ?? t(lead.source === 'WEB_FORM' ? 'leads.byWebsite' : 'leads.bySystem')}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <LeadNotes lead={lead} reload={load} />
+        <LeadHistory lead={lead} reload={load} />
       </div>
 
       <aside className="space-y-6">

@@ -17,7 +17,7 @@ import { MailService } from '../mail/mail.service.js';
 import { passwordResetMail } from '../mail/templates.js';
 import { SLUG_PATTERN } from '../tenancy/hostname.js';
 import { currentRequestContext, type RequestContext } from '../tenancy/request-context.js';
-import { HANDOFF_CODE_TTL_MS, HANDOFF_STATE_TTL_MS, MFA_PENDING_TTL_MS, OIDC_STATE_TTL_MS, PASSWORD_MAX } from './auth.constants.js';
+import { HANDOFF_CODE_TTL_MS, HANDOFF_STATE_TTL_MS, MFA_PENDING_TTL_MS, OIDC_STATE_TTL_MS, PASSWORD_MAX, RETURN_TO_TTL_MS } from './auth.constants.js';
 import { clearCookie, readCookie, setCookie } from './cookies.js';
 import { AllowRestricted, Contexts, Public } from './decorators.js';
 import { base32Encode, newRecoveryCodes, newTotpSecret, normalizeRecoveryCode, openSecret, otpauthUri, sealSecret, verifyTotp } from './totp.js';
@@ -27,6 +27,8 @@ import { SessionsService } from './sessions.service.js';
 import { ThrottleService } from './throttle.service.js';
 import { TokensService, safeEqual } from './tokens.service.js';
 
+/** Куда можно вернуть после входа (Phase 12, 12.6): только список, карточка заявки и настройки писем этой же компании. */
+const RETURN_TO = /^\/(?:notifications|leads(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)$/i;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{20,128}$/;
 
 function context(): RequestContext {
@@ -309,11 +311,14 @@ export class AuthController {
 
   /** Шаг 1, поддомен компании: привязываем переход к этому браузеру cookie state и отправляем на app.<домен>. */
   @Public() @Contexts('tenant') @Get('handoff/start')
-  handoffStart(@Res() res: Response): void {
+  handoffStart(@Query('to') to: unknown, @Res() res: Response): void {
     const ctx = context();
     if (ctx.kind !== 'tenant') throw new NotFoundException();
     const state = this.tokens.randomToken();
     setCookie(res, 'handoffState', state, this.sessions.secure, HANDOFF_STATE_TTL_MS);
+    // to передаёт страница, с которой начался вход; после ввода пароля переход повторяется без to и адрес сохраняется.
+    if (typeof to === 'string' && RETURN_TO.test(to)) setCookie(res, 'returnTo', to, this.sessions.secure, RETURN_TO_TTL_MS);
+    else if (to !== undefined) clearCookie(res, 'returnTo', this.sessions.secure);
     res.setHeader('Cache-Control', 'no-store');
     const target = new URL(this.appOrigin + '/api/auth/handoff/issue');
     target.searchParams.set('tenant', ctx.tenant.slug);
@@ -411,7 +416,10 @@ export class AuthController {
     const ok = typeof code === 'string' && TOKEN_PATTERN.test(code) && typeof state === 'string' && TOKEN_PATTERN.test(state)
       && cookieState !== undefined && safeEqual(cookieState, state)
       && await this.sessions.startTenantFromHandoff(res, ctx.tenant, code, state);
-    res.redirect(303, ok ? '/' : '/?error=handoff');
+    if (!ok) { res.redirect(303, '/?error=handoff'); return; }
+    const to = readCookie(req, 'returnTo', this.sessions.secure);
+    if (to !== undefined) clearCookie(res, 'returnTo', this.sessions.secure);
+    res.redirect(303, to !== undefined && RETURN_TO.test(to) ? to : '/');
   }
 
   // ───────────── Google (3.9) ─────────────

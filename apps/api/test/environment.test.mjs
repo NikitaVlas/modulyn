@@ -61,3 +61,9 @@ test('mail: SMTP URL scheme is checked; memory: only outside production', () => 
   assert.match(parseEnvironment(base).mailFrom, /no-reply@modulyn\.localhost/);
   assert.throws(() => parseEnvironment({ ...base, MAIL_FROM: 'x\r\nBcc: evil@example.com' }), /MAIL_FROM/);
 });
+test('company time zone (Phase 12): Berlin by default, unknown names are rejected at start', () => {
+  assert.equal(parseEnvironment(base).companyTimeZone, 'Europe/Berlin');
+  assert.equal(parseEnvironment({ ...base, COMPANY_TIMEZONE: '' }).companyTimeZone, 'Europe/Berlin');
+  assert.equal(parseEnvironment({ ...base, COMPANY_TIMEZONE: 'Europe/Lisbon' }).companyTimeZone, 'Europe/Lisbon');
+  assert.throws(() => parseEnvironment({ ...base, COMPANY_TIMEZONE: 'Berlin' }), /COMPANY_TIMEZONE/);
+});

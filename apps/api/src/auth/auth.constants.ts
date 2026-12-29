@@ -8,6 +8,8 @@ export const REFRESH_IDLE_MS = { tenant: 7 * DAY, app: 7 * DAY, platform: 2 * HO
 export const REFRESH_ABSOLUTE_MS = { tenant: 30 * DAY, app: 30 * DAY, platform: 12 * HOUR } as const;
 export const HANDOFF_CODE_TTL_MS = 60_000;
 export const HANDOFF_STATE_TTL_MS = 5 * MINUTE;
+/** Phase 12: сколько помнить, какую заявку открыть после входа. */
+export const RETURN_TO_TTL_MS = 15 * MINUTE;
 export const OIDC_STATE_TTL_MS = 10 * MINUTE;
 /** Окно, в котором повтор уже обменянного refresh-токена считается одновременным запросом, а не кражей. */
 export const ROTATION_GRACE_MS = 20_000;

@@ -31,3 +31,8 @@ export function formatDateTime(locale: Locale, value: string | Date): string {
 export function formatDate(locale: Locale, value: string | Date): string {
   return new Date(value).toLocaleDateString(INTL[locale]);
 }
+
+/** Дата без времени (ГГГГ-ММ-ДД или столбец DATE): не сдвигается часовым поясом среды выполнения (Phase 12). */
+export function formatDay(locale: Locale, value: string | Date): string {
+  return new Date(value).toLocaleDateString(INTL[locale], { timeZone: 'UTC' });
+}

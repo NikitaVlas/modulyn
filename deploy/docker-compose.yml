@@ -60,6 +60,8 @@ services:
       PLATFORM_TOTP_KEY: ${PLATFORM_TOTP_KEY:?missing .env}
       SMTP_URL: ${SMTP_URL:?missing .env}
       MAIL_FROM: ${MAIL_FROM:?missing .env}
+      # Phase 12 (N10): «сегодня» и утреннее письмо в 8:00 — по этому времени; пусто — Europe/Berlin.
+      COMPANY_TIMEZONE: ${COMPANY_TIMEZONE:-}
       BRAND_NAME: ${BRAND_NAME:-}
       BRAND_COLOR: ${BRAND_COLOR:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

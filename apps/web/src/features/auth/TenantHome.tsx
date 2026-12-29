@@ -9,9 +9,11 @@ import { LanguageSwitcher, useAccountLocale, useI18n } from '../../i18n/client';
 import { FormsAdmin } from '../forms/FormsAdmin';
 import { LeadCard } from '../leads/LeadCard';
 import { LeadsList, type LeadsQuery } from '../leads/LeadsList';
+import { LeadsToday } from '../leads/LeadsToday';
 import { LeadsSummary } from '../leads/LeadsSummary';
 import { NewLead } from '../leads/NewLead';
 import { MembersAdmin } from '../members/MembersAdmin';
+import { NotificationSettings } from '../notifications/NotificationSettings';
 import { ApiError, api, originOf, post } from './api';
 
 /**
@@ -20,7 +22,7 @@ import { ApiError, api, originOf, post } from './api';
  */
 export function TenantHome({ hosting, error, section = 'home', leadsQuery = {}, leadId, leadDeleted = false }: {
   hosting: Hosting; error?: string | undefined;
-  section?: 'home' | 'users' | 'leads' | 'lead' | 'lead-new' | 'forms';
+  section?: 'home' | 'users' | 'leads' | 'lead' | 'lead-new' | 'forms' | 'notifications';
   /** Фильтры списка заявок из адреса страницы (7.5). */
   leadsQuery?: LeadsQuery;
   leadId?: string;
@@ -43,8 +45,9 @@ export function TenantHome({ hosting, error, section = 'home', leadsQuery = {}, 
       setState('ready');
     }, e => {
       // Маршрут API (nginx → Nest), а не страница Next.js: нужна полная навигация браузера.
+      // to — открыть после входа ту же заявку (ссылка из письма, Phase 12); допустимые адреса проверяет сервер.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      if (e instanceof ApiError && e.status === 401) window.location.href = '/api/auth/handoff/start';
+      if (e instanceof ApiError && e.status === 401) window.location.href = '/api/auth/handoff/start?to=' + encodeURIComponent(window.location.pathname);
       else if (e instanceof ApiError && e.status === 404) setState('missing');
       else setState('failed');
     });
@@ -89,6 +92,7 @@ export function TenantHome({ hosting, error, section = 'home', leadsQuery = {}, 
             <LanguageSwitcher signedIn />
             {/* Phase 11 (E3): у выделенной установки с одной компанией переключать некуда. */}
             {!singleCompany(hosting) && <a href={originOf('app', hosting) + '/?choose=1'} className="rounded-md px-3 py-1.5 hover:bg-slate-100">{t('nav.switchCompany')}</a>}
+            {modules.includes('leads') && <Link href="/notifications" className={`rounded-md px-3 py-1.5 hover:bg-slate-100 ${section === 'notifications' ? 'font-semibold' : ''}`}>{t('nav.notifications')}</Link>}
             <a href="/password" className="rounded-md px-3 py-1.5 hover:bg-slate-100">{t('nav.password')}</a>
             <button onClick={logout} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">{t('common.signOut')}</button>
           </nav>
@@ -96,6 +100,8 @@ export function TenantHome({ hosting, error, section = 'home', leadsQuery = {}, 
       </header>
       {section === 'users' ? (
         me.role === 'TENANT_ADMIN' ? <MembersAdmin /> : adminOnly
+      ) : section === 'notifications' ? (
+        <NotificationSettings />
       ) : section === 'forms' ? (
         me.role === 'TENANT_ADMIN' ? <FormsAdmin /> : adminOnly
       ) : section === 'leads' || section === 'lead' || section === 'lead-new' ? (
@@ -110,6 +116,7 @@ export function TenantHome({ hosting, error, section = 'home', leadsQuery = {}, 
         <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <h1 className="text-2xl font-semibold tracking-tight">{t('tenant.welcome', { name: me.user.name })}</h1>
           <p className="mt-3 max-w-xl leading-7 text-slate-600">{t('tenant.signedInto', { company: me.tenant.displayName })}</p>
+          {modules.includes('leads') && <section className="mt-8"><h2 className="mb-3 text-lg font-semibold">{t('today.title')}</h2><LeadsToday /></section>}
           {modules.includes('leads') && <section className="mt-8"><h2 className="mb-3 text-lg font-semibold">{t('leads.title')}</h2><LeadsSummary /></section>}
           {modules.length === 0 && <p className="mt-6 text-sm text-slate-500">{t('tenant.noModules')}</p>}
         </main>

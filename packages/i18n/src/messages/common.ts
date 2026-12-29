@@ -53,6 +53,7 @@ export const common = {
   'nav.leads': { de: 'Anfragen', en: 'Leads', ru: 'Заявки' },
   'nav.intake': { de: 'Anfragen-Eingang', en: 'Lead intake', ru: 'Приём заявок' },
   'nav.users': { de: 'Benutzer', en: 'Users', ru: 'Пользователи' },
+  'nav.notifications': { de: 'Benachrichtigungen', en: 'Notifications', ru: 'Уведомления' },
   'nav.switchCompany': { de: 'Unternehmen wechseln', en: 'Switch company', ru: 'Сменить компанию' },
   'nav.password': { de: 'Passwort', en: 'Password', ru: 'Пароль' },
 

@@ -1,3 +1,4 @@
+import { isTimeZone } from '../company-time.js';
 import { hostFor, parseHosting, type Hosting } from '@modulyn/contracts';
 
 export interface MailBrand { name: string; color: string }
@@ -40,6 +41,8 @@ export interface Environment {
    */
   smtpUrl: string | undefined;
   mailFrom: string;
+  /** Phase 12 (N10): часовой пояс компании — «сегодня» и утреннее письмо в 8:00. */
+  companyTimeZone: string;
 }
 
 const HOSTNAME = /^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/;
@@ -106,6 +109,9 @@ export function parseEnvironment(env: NodeJS.ProcessEnv): Environment {
   }
   const totpKey = Buffer.from(env.PLATFORM_TOTP_KEY, 'hex');
 
+  const companyTimeZone = env.COMPANY_TIMEZONE || 'Europe/Berlin';
+  if (!isTimeZone(companyTimeZone)) throw new Error('COMPANY_TIMEZONE must be a time zone name like Europe/Berlin');
+
   const smtpUrl = env.SMTP_URL || undefined;
   if (smtpUrl) {
     let protocol: string;
@@ -121,7 +127,7 @@ export function parseEnvironment(env: NodeJS.ProcessEnv): Environment {
 
   return {
     port, databaseUrl: env.DATABASE_URL, nodeEnv: nodeEnv as Environment['nodeEnv'], appBaseDomain, hosting, trustDevProxyHost,
-    trustProxy, publicScheme, publicPort, jwtSecrets, google, totpKey, smtpUrl, mailFrom, brand: { name: brandName, color: brandColor },
+    trustProxy, publicScheme, publicPort, jwtSecrets, google, totpKey, smtpUrl, mailFrom, companyTimeZone, brand: { name: brandName, color: brandColor },
   };
 }
 

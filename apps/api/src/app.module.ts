@@ -26,6 +26,9 @@ import { ModulesCatalogCheck } from './modules/modules-catalog.check.js';
 import { HealthController } from './health/health.controller.js';
 import { InvitationsController } from './auth/invitations.controller.js';
 import { MailService } from './mail/mail.service.js';
+import { NotificationsService } from './mail/notifications.service.js';
+import { NotificationsStore } from './database/notifications-store.service.js';
+import { NotificationsController } from './notifications/notifications.controller.js';
 import { InvitationsService } from './members/invitations.service.js';
 import { MembersController } from './members/members.controller.js';
 import { PlatformTenantsController } from './platform/tenants.controller.js';
@@ -33,10 +36,10 @@ import { TenancyMiddleware } from './tenancy/tenancy.middleware.js';
 import { TenantController } from './tenancy/tenant.controller.js';
 
 @Module({
-  controllers: [HealthController, TenantController, CapabilitiesController, AuthController, InvitationsController, MembersController, PlatformTenantsController, LeadsController, FormEndpointsController, IntakeController],
+  controllers: [HealthController, TenantController, CapabilitiesController, AuthController, InvitationsController, MembersController, PlatformTenantsController, LeadsController, FormEndpointsController, IntakeController, NotificationsController],
   providers: [
     DatabaseService, TenantDb, TenantDirectory, TenancyMiddleware, PlatformStore, MembersStore, MailService, InvitationsService,
-    ModulesStore, LeadsStore, ModulesCatalogCheck, FormsStore, MaintenanceService,
+    ModulesStore, LeadsStore, ModulesCatalogCheck, FormsStore, MaintenanceService, NotificationsStore, NotificationsService,
     AuthStore, PasswordService, TokensService, SessionsService, ThrottleService, GoogleService, OriginMiddleware,
     // Все маршруты по умолчанию требуют входа; открытые помечены @Public() (подшаг 3.5).
     { provide: APP_GUARD, useClass: AuthGuard },

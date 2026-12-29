@@ -82,6 +82,7 @@ docker run --rm -v "$PWD:/out" ghcr.io/<логин>/modulyn-migrate:0.11.0 node 
 
 - `SMTP_URL` — например `smtps://crm%40bjjmoenchengladbach.de:<пароль>@smtp.strato.de:465` (символ `@` в логине — как `%40`; для Strato проверен именно этот вариант — `smtps`, порт 465);
 - `MAIL_FROM` — например `Nova CRM <crm@bjjmoenchengladbach.de>`;
+- `COMPANY_TIMEZONE` — оставьте пустым для Германии (`Europe/Berlin`): по этому времени считается «сегодня» и уходит утреннее письмо в 8:00;
 - `BACKUP_AGE_RECIPIENT` — открытый ключ `age1…`; `RCLONE_CONFIG_OFFSITE_*` — хранилище; `BACKUP_PING_URL` — по желанию;
 - бренд (по желанию): `BRAND_NAME=Nova CRM`, `BRAND_COLOR=#RRGGBB`, логотип — файл в `~/modulyn/brand/logo.svg` и `BRAND_LOGO_URL=/brand/logo.svg`.
 
